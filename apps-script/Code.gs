@@ -84,7 +84,7 @@
 // site/rencana-bukti.js; tests/js/tautan_privat.test.mjs memeriksa keduanya.
 // Versi kode ini (pemilik 2026-11-26): sidik isi Code.gs, diisi stamp_versions.py (jangan disunting tangan). Dikirim di
 // laporan kesehatan per jam; Dasbor membandingkannya dengan site/versi-apps-script.js untuk mengingatkan tempel ulang.
-var KODE_VERSI = 'b41cd3eb';
+var KODE_VERSI = 'fd3ecdab';
 
 var JENIS_PRIVAT = ['rekap_bkd', 'laporan_keuangan', 'laporan_audit_keuangan', 'dokumen_kerjasama', 'laporan_ami',
   'laporan_rtm', 'notulen', 'berkas_pribadi', 'data_mahasiswa', 'data_survei_mentah', 'daftar_hadir', 'kontrak_hibah',

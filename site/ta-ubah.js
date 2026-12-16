@@ -4,8 +4,8 @@
 // Pembimbing lama yang tidak menanggapi: Koordinator TA boleh mengesahkan 7 hari sesudah diajukan. PDF formulir dirangkai
 // di peramban (pdf-lib) dengan QR 15 mm (QR_TTD_MM) tiap tanda tangan yang sudah diberikan. Fungsi murni diuji di tests/js/ta_ubah.test.mjs.
 import { matriksQR, gambarQR, bubuhkanKaki, QR_TTD_PT } from './stempel-pdf.js?v=d9807bac';
-import { isiQrTtd, ECC_QR_TTD, tanggalTtd, teksKaki } from './tanda-tangan.js?v=cf141f0c';
-import { teksAman, bungkus } from './form-yudisium.js?v=93a1fe35';
+import { isiQrTtd, ECC_QR_TTD, tanggalTtd, teksKaki } from './tanda-tangan.js?v=1207543d';
+import { teksAman, bungkus } from './form-yudisium.js?v=7e82b731';
 
 export const PDFLIB = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm';
 export const HARI_LAMA = 7;   // sama dengan interval '7 days' di ta_ubah_sahkan

@@ -9,11 +9,11 @@
    Pemilihan baris mengikuti lkps.js petaDaftar (jendela TS, kategori karya).
    ===================================================================== */
 import { urlDoi } from './tautan-publikasi.js?v=f518b06a';
-import { versiUntukTS } from './pustaka-dokumen.js?v=63580dd8';
-import { JSZIP } from './lkps.js?v=3974c953';
-import { labelDokumenLED } from './led-isi.js?v=6c023f76';
-import { barisKerjaSama } from './kerjasama-karya.js?v=cdf8ecb7';
-import { karya4i, tautanPengutip } from './sitasi.js?v=a90be426';
+import { versiUntukTS } from './pustaka-dokumen.js?v=e123ad65';
+import { JSZIP } from './lkps.js?v=611d77af';
+import { labelDokumenLED } from './led-isi.js?v=a01986c4';
+import { barisKerjaSama } from './kerjasama-karya.js?v=672712e6';
+import { karya4i, tautanPengutip } from './sitasi.js?v=71eefb0e';
 import { POS_A5, labelPos } from './keuangan-a5.js?v=ee26f90b';
 
 const OUTLINE = 'lkps-outline.json';

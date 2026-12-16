@@ -8,10 +8,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Verifikasi tanda tangan — Program Studi</title>
 <meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="tema.css?v=53967002">
+<link rel="stylesheet" href="tema.css?v=9b11214c">
 <style>body{margin:0;padding:40px 20px;font-family:var(--sans);color:var(--ink);background:var(--bg)} a{color:var(--biru-2)}</style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="tanda-tangan.js?v=cf141f0c">
+<link rel="modulepreload" href="tanda-tangan.js?v=1207543d">
 <!-- /muat-awal -->
 </head>
 <body>
@@ -33,7 +33,7 @@ addEventListener('error', function (e) {
 });
 </script>
 <script type="module">
-import { kodeDariQr } from './tanda-tangan.js?v=cf141f0c';
+import { kodeDariQr } from './tanda-tangan.js?v=1207543d';
 const kode = kodeDariQr(new URLSearchParams(location.search).get('k'));
 if (kode) location.replace('verifikasi-ttd.html?k=' + kode);
 else document.getElementById('isi').innerHTML = '<h1>Kode tidak dikenali</h1><p>Pindai kode QR pada dokumen, atau buka '

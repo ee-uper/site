@@ -6,10 +6,10 @@
 // tests/js/insentif-pdf.test.mjs; PDF-nya diperiksa di situs coba.
 // 272 (pemilik 2026-12-08, semua tanda tangan = QR): tanda tangan pengaju = QR ke verifikasi-ttd.html (ttd_insentif) dengan nama dan
 // tanggal; paraf = "Kode verifikasi XXXXXXXX · hal. n/N" di kaki setiap halaman lampiran. Spesimen gambar (baris 'ttd') diabaikan.
-import { teksAman, bungkus } from './form-yudisium.js?v=93a1fe35';
+import { teksAman, bungkus } from './form-yudisium.js?v=7e82b731';
 import { gambarQR, bubuhkanKaki, QR_TTD_PT } from './stempel-pdf.js?v=d9807bac';
-import { tanggalTtd, teksKaki } from './tanda-tangan.js?v=cf141f0c';
-import { namaBerkasFormulir } from './insentif-formulir.js?v=f4f243d5';
+import { tanggalTtd, teksKaki } from './tanda-tangan.js?v=1207543d';
+import { namaBerkasFormulir } from './insentif-formulir.js?v=0ae9ecd2';
 
 export const PDFLIB = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm';
 export const LABEL_LAMPIRAN = { naskah: 'Artikel', korespondensi: 'Bukti korespondensi' };

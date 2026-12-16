@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=53967002">
-<link rel="stylesheet" href="kepala.css?v=de9de50e">
+<link rel="stylesheet" href="tema.css?v=9b11214c">
+<link rel="stylesheet" href="kepala.css?v=fc08c4d6">
 <style>
   /* Dasar halaman ruang kerja (sama dengan halaman lain) */
   *{box-sizing:border-box}
@@ -43,24 +43,24 @@
   .formulir .pilih{font-weight:400;display:inline;margin-right:14px}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7e3c3e70">
-<link rel="modulepreload" href="insentif.js?v=f63a10d4">
+<link rel="modulepreload" href="menu.js?v=82150754">
+<link rel="modulepreload" href="insentif.js?v=c7e9b196">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
-<link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="insentif-formulir.js?v=f4f243d5">
-<link rel="modulepreload" href="insentif-pdf.js?v=80077c16">
-<link rel="modulepreload" href="tanda-tangan.js?v=cf141f0c">
+<link rel="modulepreload" href="nilai-cpl.js?v=d3c56d0a">
+<link rel="modulepreload" href="insentif-formulir.js?v=0ae9ecd2">
+<link rel="modulepreload" href="insentif-pdf.js?v=c6b10c9a">
+<link rel="modulepreload" href="tanda-tangan.js?v=1207543d">
 <link rel="modulepreload" href="stempel-pdf.js?v=d9807bac">
 <link rel="modulepreload" href="sidik-pdf.js?v=18055785">
-<link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
-<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="form-yudisium.js?v=7e82b731">
+<link rel="modulepreload" href="dosen-login.js?v=bc5c6f3d">
+<link rel="modulepreload" href="koordinator.js?v=297d7de1">
 <link rel="modulepreload" href="fitur.js?v=261ab273">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
+<link rel="modulepreload" href="beranda-kerja.js?v=f56065de">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
@@ -72,8 +72,8 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=698ad8ac"></script>
-<script src="galat.js?v=53ae101f"></script>
+<script src="config.js?v=48df0651"></script>
+<script src="galat.js?v=7ba07867"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -93,16 +93,16 @@ addEventListener('error', function (e) {
 // umum; format fakultas menyusul), catat hasilnya (disetujui / ditolak / cair / tarik kembali). Semua perubahan lewat fungsi
 // insentif_* di basis data; halaman ini hanya menampilkan.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=7e3c3e70';
-import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, langkahPengklaim, barisExcel, labelBerkas, wajibInsentif, korespPengklaim } from './insentif.js?v=f63a10d4';
+import { gerbang } from './menu.js?v=82150754';
+import { BERKAS_INSENTIF, STATUS_INSENTIF, berkasKurang, langkahPengklaim, barisExcel, labelBerkas, wajibInsentif, korespPengklaim } from './insentif.js?v=c7e9b196';
 import { urlPublikasi, aTautan } from './tautan-publikasi.js?v=f518b06a';
-import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { JENIS_FORMULIR, tebakFormulir, kurangFormulir, tanggalFormulir, buatFormulir, namaBerkasFormulir, modelFormulir } from './insentif-formulir.js?v=f4f243d5';
-import { PDFLIB, susunLampiranPdf, buatLampiranPdf, namaPdfLampiran } from './insentif-pdf.js?v=80077c16';
-import { tanggalTtd, isiQrTtd, ECC_QR_TTD } from './tanda-tangan.js?v=cf141f0c';
+import { SHEETJS } from './nilai-cpl.js?v=d3c56d0a';
+import { JENIS_FORMULIR, tebakFormulir, kurangFormulir, tanggalFormulir, buatFormulir, namaBerkasFormulir, modelFormulir } from './insentif-formulir.js?v=0ae9ecd2';
+import { PDFLIB, susunLampiranPdf, buatLampiranPdf, namaPdfLampiran } from './insentif-pdf.js?v=c6b10c9a';
+import { tanggalTtd, isiQrTtd, ECC_QR_TTD } from './tanda-tangan.js?v=1207543d';
 import { matriksQR } from './stempel-pdf.js?v=d9807bac';
 import { catatSidik } from './sidik-pdf.js?v=18055785';
-import { KOP_BAWAAN } from './form-yudisium.js?v=93a1fe35';
+import { KOP_BAWAAN } from './form-yudisium.js?v=7e82b731';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

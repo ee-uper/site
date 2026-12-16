@@ -4,8 +4,8 @@
    ===================================================================== */
 // Data Data prodi yang dipakai LKPS dan draf LED (hanya di browser pemakai yang login;
 // tabel yang belum boleh dibaca atau belum ada cukup kosong).
-import { integrasiDisahkan, kunciIntegrasi } from './rps-integrasi.js?v=43fe65d2';
-import { bacaAmpu } from './dosen-hitung.js?v=882cfc5f';
+import { integrasiDisahkan, kunciIntegrasi } from './rps-integrasi.js?v=274ac3f9';
+import { bacaAmpu } from './dosen-hitung.js?v=3706e99c';
 async function ambilModul(sb){
   const r = q => q.then(x => (x.error ? null : x.data), () => null);
   // Kecepatan (2026-12-03, tahap 2): satu kelompok (dulu dua kelompok berurutan).

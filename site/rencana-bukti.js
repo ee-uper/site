@@ -10,7 +10,7 @@
    dan indeks tabel LKPS (LKPS_TABEL) di bawah masih milik LAM Teknik.
    ===================================================================== */
 
-import { pihakBukti, UNSUR_BUTIR } from './unsur-butir.js?v=f4b9c436';
+import { pihakBukti, UNSUR_BUTIR } from './unsur-butir.js?v=caeae63e';
 import { SKOR_MAKS } from './bobot.js?v=5a460c17';
 
 // Isi per butir dari instrumen terpilih (tools/pilih_instrumen.py mengganti id folder).

@@ -1,5 +1,5 @@
-import { dosenLogin, sayaMasuk } from './dosen-login.js?v=1dc5a934';
-import { aktifPada } from './koordinator.js?v=462902c1';
+import { dosenLogin, sayaMasuk } from './dosen-login.js?v=bc5c6f3d';
+import { aktifPada } from './koordinator.js?v=297d7de1';
 // Menu bersama ruang kerja (pemilik 2026-11-04).
 //
 // Situs dibagi dua:
@@ -58,7 +58,7 @@ import { pasangAksesibilitas } from './aksesibilitas.js?v=9e064f86';
 import { pasangPemicuBangun } from './pemicu-bangun.js?v=0a8cce59';
 // Tinggi kotak teks mengikuti isi (pemilik 2026-11-25); bentuk "from" agar dicap stamp_versions.py.
 import { pasSemua as pasKotakTeks } from './kotak-teks.js?v=3f5e0029';
-import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=9d725d45';
+import { catatTerakhir, KUNCI_TERAKHIR, hapusSimpanan } from './beranda-kerja.js?v=f56065de';
 
 export const MODUL = [
   { judul: 'Data saya', ket: 'Profil, karya, target kinerja, jadwal berhalangan, dan kalender Anda.', halaman: [
@@ -583,7 +583,7 @@ export async function pasangMenu(sb){
   // Pencarian menyeluruh (pemilik 2026-11-12; cari-ui.js, cari.js): dimuat saat pertama dipakai.
   const kotak = nav.querySelector('.rk-cari input');
   let siapCari = null;
-  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=c3b2482f').then(m =>
+  const muatCari = () => siapCari || (siapCari = import('./cari-ui.js?v=2ae743cf').then(m =>
     m.pasangCari(kotak, { sb, saya: u.saya, modul: halamanBoleh(u.saya), boleh: h => bolehBuka(u.saya, h) !== false })));
   kotak.addEventListener('focus', muatCari);
   document.addEventListener('keydown', e => {

@@ -2,12 +2,12 @@
 // pada sidang akhir), lalu admin prodi mengisi tanggal, jam, dan ruang. Formulir dan tombolnya dipakai pengajuan-mahasiswa.html
 // dan mahasiswa-ta.html. Pemeriksaan jadwal dosen (pemilik 2026-11-22/12-02) dipindah dari pengajuan-mahasiswa.html; pesertanya
 // pembimbing + penguji yang sudah ditetapkan.
-import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=f21d0ce0';
-import { usulanWaktu } from './cari-waktu.js?v=364e326c';
+import { usulPenguji, bebanUji, tsDari, saranPengujiLuar, dtpsYa } from './usulan-penguji.js?v=2227a6e6';
+import { usulanWaktu } from './cari-waktu.js?v=35fd65b4';
 import { bacaJam, formatJam, sibukSidang, gabungSibuk, periksaWaktu, belumIsiBerhalangan } from './jadwal-sidang.js?v=9df2969a';
-import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
-import { TAHAP_TA, daftarPenguji, labelPenguji, appsScript, teksKabarMhs } from './pengajuan-mhs.js?v=5a84f3eb';
-import { HARI_KOORDINASI, hariKerjaBerikut, luangDosen, teksKoordinasi } from './ta-koordinasi.js?v=feadabbf';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=31901a2f';
+import { TAHAP_TA, daftarPenguji, labelPenguji, appsScript, teksKabarMhs } from './pengajuan-mhs.js?v=a1351d4d';
+import { HARI_KOORDINASI, hariKerjaBerikut, luangDosen, teksKoordinasi } from './ta-koordinasi.js?v=3356cee3';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LUAR = '__luar';

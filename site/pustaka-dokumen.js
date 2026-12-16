@@ -7,9 +7,9 @@
    MENGGANTI berkasnya (versi lama ke _arsip Drive), tidak menambah salinan.
    Dipakai data-prodi.html (tab Dokumen dan bukti baris) dan input-butir.html.
    ===================================================================== */
-import { JENIS_DOKUMEN, infoJenis } from './rencana-bukti.js?v=6ca842ca';
-import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=a1c94639';
-import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=df37d0b5';
+import { JENIS_DOKUMEN, infoJenis } from './rencana-bukti.js?v=77125d79';
+import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=33709f7b';
+import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=d46cd1c6';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

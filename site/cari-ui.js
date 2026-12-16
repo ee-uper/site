@@ -27,7 +27,7 @@ export function pasangCari(kotak, o){
   const siapIndeks = (async () => {
     const [D, man, dat] = await Promise.all([
       fetch('data.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
-      import('./butir-manual.js?v=d3f77753').then(m => m.BUTIR_MANUAL).catch(() => []),
+      import('./butir-manual.js?v=9c507c4b').then(m => m.BUTIR_MANUAL).catch(() => []),
       import('./butir-data.js?v=1200f2d8').then(m => m.BUTIR_DATA).catch(() => [])]);
     indeks = [...indeksHalaman(o.modul, o.boleh), ...indeksButir(man, dat), ...indeksPublik(D, fiturAktif)]
       .filter(e => e.jenis !== 'halaman' || halamanAktif(e.href));

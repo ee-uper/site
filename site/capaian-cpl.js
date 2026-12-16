@@ -6,7 +6,7 @@
 // butir 15 unsur 5 (tinjauan RPS: analisis CPL), butir 16 unsur 1.
 
 import { htmlRadarAngkatan, htmlProgresKecil, htmlPetaPanas, CSS_GRAFIK } from './grafik-cpl.js?v=5547bfcc';
-import { htmlTrenLintas, normKur, normCpl } from './kurikulum-cpl.js?v=2ae1a0fb';
+import { htmlTrenLintas, normKur, normCpl } from './kurikulum-cpl.js?v=9b748dc9';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

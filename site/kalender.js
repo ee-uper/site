@@ -3,8 +3,8 @@
 // melihat; ekspor berupa unduhan .ics. Tenggat pribadi (tindak lanjut rapat, proposal/laporan
 // hibah, temuan AMI) tampil untuk yang bersangkutan; admin melihat semuanya.
 // Jam di situs ini WIB (UTC+7, tanpa musim panas); di .ics ditulis sebagai UTC.
-import { JENIS_LIBUR } from './hari-libur.js?v=471c2bba';
-import { hariISO, namaJenis } from './jadwal-berhalangan.js?v=97a94331';
+import { JENIS_LIBUR } from './hari-libur.js?v=8a476f40';
+import { hariISO, namaJenis } from './jadwal-berhalangan.js?v=05f62531';
 
 export const JENIS_ACARA = {
   libur:     { label: 'Hari libur', warna: '#9E3A26' },   // instal-lengkap.sql, pemilik 2026-11-21

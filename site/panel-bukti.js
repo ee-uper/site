@@ -27,12 +27,12 @@
      unggah = {url, ext[], maxMb, accept} dari config.js, atau null.
    ===================================================================== */
 
-import { JENIS_DOKUMEN, infoJenis, buktiButir } from './rencana-bukti.js?v=6ca842ca';
-import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=a1c94639';
-import { buangBerkas, PESAN_SAMPAH } from './hapus-berkas.js?v=cfa10ebe';
-import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=df37d0b5';
+import { JENIS_DOKUMEN, infoJenis, buktiButir } from './rencana-bukti.js?v=77125d79';
+import { tautanBerkas, temuanPakai } from './tautan-privat.js?v=33709f7b';
+import { buangBerkas, PESAN_SAMPAH } from './hapus-berkas.js?v=675a4c30';
+import { periksaBerkas, kolomSidik, teksTemuan } from './sidik-berkas.js?v=d46cd1c6';
 import { BUKTI_SISTEM, saranBelum, urlSaran, halamanSitus } from './bukti-sistem.js?v=ca89d82e';
-import { UNSUR_BUTIR, pihakUnsur } from './unsur-butir.js?v=f4b9c436';
+import { UNSUR_BUTIR, pihakUnsur } from './unsur-butir.js?v=caeae63e';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

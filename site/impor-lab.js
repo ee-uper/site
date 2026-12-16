@@ -7,8 +7,8 @@
 // Hak mengikuti RLS: lab baru hanya admin; layanan, klien, dan sertifikat admin atau kepala lab itu (269); alat admin, Kaprodi,
 // atau kepala lab itu. Klien dicocokkan menurut instansi + pekerjaan + tahun; lainnya menurut nama.
 // Logika murni, diuji di tests/js/impor-lab.test.mjs.
-import { KONDISI_ALAT, bacaTarif, periksaLayanan, periksaKlien, periksaSertifikat } from './lab.js?v=2784c341';
-import { pilihan, tanggalSel } from './impor-kerjasama.js?v=23b34d0a';
+import { KONDISI_ALAT, bacaTarif, periksaLayanan, periksaKlien, periksaSertifikat } from './lab.js?v=a75b6afa';
+import { pilihan, tanggalSel } from './impor-kerjasama.js?v=f9e08165';
 
 export const YA_TIDAK = [['ya', 'Ya'], ['tidak', 'Tidak']];
 export const KONDISI = Object.entries(KONDISI_ALAT);   // [['baik','Baik'], ['perlu_perbaikan','Perlu perbaikan'], ['rusak','Rusak']]

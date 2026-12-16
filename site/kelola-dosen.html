@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=53967002">
+<link rel="stylesheet" href="tema.css?v=9b11214c">
 <style>
   *{box-sizing:border-box}
   /* Daftar per kelompok (154, pemilik 2026-11-22) */
@@ -75,22 +75,22 @@
   .masuk{max-width:420px;margin:40px auto;background:#fff;border:1px solid var(--line);padding:20px}
   .masuk input{width:100%;padding:8px 10px;margin:8px 0;font:inherit}
 </style>
-<link rel="stylesheet" href="kepala.css?v=de9de50e">
+<link rel="stylesheet" href="kepala.css?v=fc08c4d6">
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7e3c3e70">
-<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
-<link rel="modulepreload" href="saran-bukti.js?v=15fcefc9">
-<link rel="modulepreload" href="cv-dosen.js?v=eab02fbb">
-<link rel="modulepreload" href="profil-dosen.js?v=f08efa8d">
+<link rel="modulepreload" href="menu.js?v=82150754">
+<link rel="modulepreload" href="dosen-login.js?v=bc5c6f3d">
+<link rel="modulepreload" href="saran-bukti.js?v=a787b249">
+<link rel="modulepreload" href="cv-dosen.js?v=971fefc0">
+<link rel="modulepreload" href="profil-dosen.js?v=6f0ff5d0">
 <link rel="modulepreload" href="verifikasi-hitung.js?v=5b8daa1c">
-<link rel="modulepreload" href="dosen-hitung.js?v=882cfc5f">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
+<link rel="modulepreload" href="dosen-hitung.js?v=3706e99c">
+<link rel="modulepreload" href="koordinator.js?v=297d7de1">
 <link rel="modulepreload" href="fitur.js?v=261ab273">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
+<link rel="modulepreload" href="beranda-kerja.js?v=f56065de">
 <link rel="modulepreload" href="docx-dasar.js?v=d9254d42">
 <link rel="modulepreload" href="tautan-publikasi.js?v=f518b06a">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
@@ -108,8 +108,8 @@
 
 <main class="wrap" id="isi"></main>
 
-<script src="config.js?v=698ad8ac"></script>
-<script src="galat.js?v=53ae101f"></script>
+<script src="config.js?v=48df0651"></script>
+<script src="galat.js?v=7ba07867"></script>
 <script>
 // Galat saat memuat skrip (mis. modul lama dari cache bercampur dengan
 // halaman baru) ditampilkan sebagai pesan, bukan halaman kosong.
@@ -126,14 +126,14 @@ addEventListener('error', function (e) {
 </script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { pasangMenu, hanyaBaca } from './menu.js?v=7e3c3e70';
-import { dosenLogin } from './dosen-login.js?v=1dc5a934';
-import { htmlSaran } from './saran-bukti.js?v=15fcefc9';
-import { unduhCV } from './cv-dosen.js?v=eab02fbb';
+import { pasangMenu, hanyaBaca } from './menu.js?v=82150754';
+import { dosenLogin } from './dosen-login.js?v=bc5c6f3d';
+import { htmlSaran } from './saran-bukti.js?v=a787b249';
+import { unduhCV } from './cv-dosen.js?v=971fefc0';
 import { KOLOM_PROFIL, KATEGORI, JABATAN, PANGKAT_GOLONGAN,
-  formLKPS, bacaFormLKPS, pasangEditor } from './profil-dosen.js?v=f08efa8d';
+  formLKPS, bacaFormLKPS, pasangEditor } from './profil-dosen.js?v=6f0ff5d0';
 import { hitungVerifikasi } from './verifikasi-hitung.js?v=5b8daa1c';
-import { KELOMPOK as KELOMPOK_LABEL, URUT_KELOMPOK, kelompokDosen, ampuPerTA, statusTS, hitungTS, catatTB, tbLewat } from './dosen-hitung.js?v=882cfc5f';
+import { KELOMPOK as KELOMPOK_LABEL, URUT_KELOMPOK, kelompokDosen, ampuPerTA, statusTS, hitungTS, catatTB, tbLewat } from './dosen-hitung.js?v=3706e99c';
 
 /* =====================================================================
    KELOLA DOSEN — daftar dosen prodi diisi admin di situs (keputusan

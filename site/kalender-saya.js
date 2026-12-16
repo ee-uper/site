@@ -1,8 +1,8 @@
 // Acara milik pengguna (Kalender saya) untuk kalender.html?saya=1 dan kotak Pekan ini di ruang-kerja.html
 // (pemilik 2026-12-02, halaman depan tahap 2): satu pemuat supaya isi keduanya sama. Tabel yang belum ada = kosong.
-import { kumpulkanAcara, saringSaya, acaraBerhalangan, acaraSidangTa } from './kalender.js?v=1c41b246';
-import { ujianSaya } from './ujian.js?v=f1b4b201';
-import { pertemuanKuliah } from './jadwal-kuliah.js?v=52dee613';
+import { kumpulkanAcara, saringSaya, acaraBerhalangan, acaraSidangTa } from './kalender.js?v=70e6e546';
+import { ujianSaya } from './ujian.js?v=88f60e83';
+import { pertemuanKuliah } from './jadwal-kuliah.js?v=720065d1';
 
 const baca = q => q.then(r => ({ data: r.error ? [] : (r.data || []), error: r.error }), e => ({ data: [], error: e }));
 

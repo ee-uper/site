@@ -20,10 +20,10 @@
    diputuskan (pemilik 2026-11-24).
    Kolom yang tidak disimpan situs dibiarkan kosong (tanpa tebakan).
    ===================================================================== */
-import { JSZIP, tulisSel, petaLembar, hitungUlangSaatBuka } from './lkps.js?v=3974c953';
-import { daftarProdi, STATUS_PS, tglTeks } from './pustaka-dokumen.js?v=63580dd8';
-import { nidnNuptk, masaBerlaku } from './profil-dosen.js?v=f08efa8d';
-import { ampuPerTA, dosenTS } from './dosen-hitung.js?v=882cfc5f';
+import { JSZIP, tulisSel, petaLembar, hitungUlangSaatBuka } from './lkps.js?v=611d77af';
+import { daftarProdi, STATUS_PS, tglTeks } from './pustaka-dokumen.js?v=e123ad65';
+import { nidnNuptk, masaBerlaku } from './profil-dosen.js?v=6f0ff5d0';
+import { ampuPerTA, dosenTS } from './dosen-hitung.js?v=3706e99c';
 import { POS_A5 } from './keuangan-a5.js?v=ee26f90b';
 
 const JABATAN = { tenaga_pengajar: 'Tenaga Pengajar', asisten_ahli: 'Asisten Ahli', lektor: 'Lektor',

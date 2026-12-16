@@ -1,6 +1,6 @@
 // Berkas yudisium per periode (instal-lengkap.sql, pemilik 2026-12-03): rekap kelengkapan per mahasiswa,
 // CSV/Excel untuk fakultas, dan id folder Google Drive fakultas. Fungsi murni (diuji tests/js/yudisium.test.mjs).
-import { kelengkapanYudisium, BERKAS_YUDISIUM_BAWAAN } from './pengajuan-mhs.js?v=5a84f3eb';
+import { kelengkapanYudisium, BERKAS_YUDISIUM_BAWAAN } from './pengajuan-mhs.js?v=a1351d4d';
 
 /** id folder dari tautan Google Drive (sama dengan yudisium_folder_id di SQL); '' bila bukan tautan folder. */
 export function folderIdDrive(url){
@@ -65,4 +65,4 @@ export function csvDari(baris){
 }
 
 /** Nama berkas di folder fakultas (258, sama dengan Apps Script namaBerkasYud_): <Label>_<Nama Lengkap>_<NIM>.<ext>. */
-export { namaBerkasYudisium as namaSalinan } from './pengajuan-mhs.js?v=5a84f3eb';
+export { namaBerkasYudisium as namaSalinan } from './pengajuan-mhs.js?v=a1351d4d';

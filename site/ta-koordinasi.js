@@ -2,7 +2,7 @@
 // tembusan ke pembimbing dan penguji DTPS. Isi: slot bersama (semua dosen kosong) dulu, lalu waktu luang tiap dosen, 7 hari kerja
 // ke depan. "Luang" = jam kuliah (jadwal_slot) yang tidak terisi berhalangan, mengajar, rapat, atau seminar/sidang TA lain
 // (cari_waktu_rapat + sibukSidang, sama dengan Periksa jadwal dosen). Fungsi murni; dipakai ta-jadwal-isi.js dan diuji.
-import { CELAH_SAMBUNG, petaSibuk } from './cari-waktu.js?v=364e326c';
+import { CELAH_SAMBUNG, petaSibuk } from './cari-waktu.js?v=35fd65b4';
 
 export const HARI_KOORDINASI = 7;   // hari kerja ke depan (pemilik 2026-12-03)
 const menit = s => { const m = /^(\d{1,2})[:.](\d{2})/.exec(String(s || '')); return m ? +m[1] * 60 + +m[2] : null; };

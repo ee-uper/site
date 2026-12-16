@@ -7,7 +7,7 @@
 //   * status: diklaim -> (dikembalikan -> diklaim) -> siap -> diajukan -> disetujui | ditolak; disetujui -> cair.
 
 import { urlDoi } from './tautan-publikasi.js?v=f518b06a';
-import { kurangFormulir } from './insentif-formulir.js?v=f4f243d5';
+import { kurangFormulir } from './insentif-formulir.js?v=0ae9ecd2';
 
 // Semua jenis bukti insentif (urut tampil); yang wajib: wajibInsentif.
 export const BERKAS_INSENTIF = [['naskah', 'Artikel (PDF)'], ['korespondensi', 'Bukti korespondensi'], ['indeksasi', 'Bukti indeksasi'],

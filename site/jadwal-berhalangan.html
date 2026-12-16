@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=53967002">
-<link rel="stylesheet" href="kepala.css?v=de9de50e">
+<link rel="stylesheet" href="tema.css?v=9b11214c">
+<link rel="stylesheet" href="kepala.css?v=fc08c4d6">
 <style>
   /* Jadwal berhalangan dosen (instal-lengkap.sql, pemilik 2026-11-20) */
   *{box-sizing:border-box}
@@ -78,20 +78,20 @@
   @media(max-width:700px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 <!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
-<link rel="modulepreload" href="menu.js?v=7e3c3e70">
-<link rel="modulepreload" href="dosen-hitung.js">
-<link rel="modulepreload" href="koordinator.js?v=462902c1">
-<link rel="modulepreload" href="evaluasi-pembelajaran.js?v=b3423f81">
-<link rel="modulepreload" href="jadwal-berhalangan.js?v=97a94331">
-<link rel="modulepreload" href="nilai-cpl.js?v=25467ed1">
-<link rel="modulepreload" href="hari-libur.js?v=471c2bba">
-<link rel="modulepreload" href="dosen-login.js?v=1dc5a934">
+<link rel="modulepreload" href="menu.js?v=82150754">
+<link rel="modulepreload" href="dosen-hitung.js?v=3706e99c">
+<link rel="modulepreload" href="koordinator.js?v=297d7de1">
+<link rel="modulepreload" href="evaluasi-pembelajaran.js?v=31901a2f">
+<link rel="modulepreload" href="jadwal-berhalangan.js?v=05f62531">
+<link rel="modulepreload" href="nilai-cpl.js?v=d3c56d0a">
+<link rel="modulepreload" href="hari-libur.js?v=8a476f40">
+<link rel="modulepreload" href="dosen-login.js?v=bc5c6f3d">
 <link rel="modulepreload" href="fitur.js?v=261ab273">
 <link rel="modulepreload" href="bobot.js?v=5a460c17">
 <link rel="modulepreload" href="aksesibilitas.js?v=9e064f86">
 <link rel="modulepreload" href="pemicu-bangun.js?v=0a8cce59">
 <link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
-<link rel="modulepreload" href="beranda-kerja.js?v=9d725d45">
+<link rel="modulepreload" href="beranda-kerja.js?v=f56065de">
 <link rel="modulepreload" href="instrumen/lam-teknik-s1/bobot.js?v=f17cbea7">
 <!-- /muat-awal -->
 </head>
@@ -102,8 +102,8 @@
   <div class="sub" id="hSub">Memuat…</div>
 </div></div>
 <main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
-<script src="config.js?v=698ad8ac"></script>
-<script src="galat.js?v=53ae101f"></script>
+<script src="config.js?v=48df0651"></script>
+<script src="galat.js?v=7ba07867"></script>
 <script>
 // Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
 addEventListener('error', function (e) {
@@ -122,15 +122,15 @@ addEventListener('error', function (e) {
 // bisa (mingguan per semester dan tanggal tertentu, termasuk jadwal di luar prodi); pengatur jadwal (admin, Kaprodi,
 // koordinator TA/KP) melihat semua dan mencari slot kosong; dosen lain hanya jumlah per slot. Logika: jadwal-berhalangan.js.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
-import { gerbang } from './menu.js?v=7e3c3e70';
-import { pilihanDosen } from './dosen-hitung.js';
-import { punya } from './koordinator.js?v=462902c1';
-import { semesterKini } from './evaluasi-pembelajaran.js?v=b3423f81';
+import { gerbang } from './menu.js?v=82150754';
+import { pilihanDosen } from './dosen-hitung.js?v=3706e99c';
+import { punya } from './koordinator.js?v=297d7de1';
+import { semesterKini } from './evaluasi-pembelajaran.js?v=31901a2f';
 import { HARI, namaHari, JENIS_HALANGAN, namaJenis, labelSlot, cekSlot, perSel, cariSlotKosong, hariISO,
   cekRentang, labelRentang, rentangPadaTanggal, buatSlot, tambahHari, mingguDari, slotAntara, blokBaru, isiKalender, barisEkspor, EKSPOR_MAKS_HARI, ringkasBlok,
-  kelengkapanBerhalangan, LABEL_KELENGKAPAN, isiPekanSemua } from './jadwal-berhalangan.js?v=97a94331';
-import { SHEETJS } from './nilai-cpl.js?v=25467ed1';
-import { petaLibur } from './hari-libur.js?v=471c2bba';
+  kelengkapanBerhalangan, LABEL_KELENGKAPAN, isiPekanSemua } from './jadwal-berhalangan.js?v=05f62531';
+import { SHEETJS } from './nilai-cpl.js?v=d3c56d0a';
+import { petaLibur } from './hari-libur.js?v=8a476f40';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = createClient(window.SB_URL, window.SB_KEY);
