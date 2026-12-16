@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex">
+<title>Pengajuan — Program Studi</title>
+<meta name="description" content="Pengajuan mahasiswa (Kerja Praktik, TA, lomba, luaran, kabar kegiatan, surat): isi, unggah berkas, dan pantau prosesnya.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tema.css?v=53967002">
+<style>
+  /* Pengajuan mahasiswa, publik tanpa masuk akun (pemilik 2026-11-17; patch 90). Warna dari tema.css. */
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}   /* .dua/.fld berdisplay grid/block mengalahkan hidden */
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+  .hero{background:var(--biru);color:#fff;border-bottom:4px solid var(--merah)}
+  .hero-in{max-width:860px;margin:0 auto;padding:22px 16px 18px}
+  .hero a.balik{color:var(--biru-m4);font-size:13px;text-decoration:none}
+  .hero a.balik:hover{text-decoration:underline}
+  h1{font-family:var(--serif);font-size:clamp(22px,4.2vw,30px);font-weight:600;margin:6px 0 0;line-height:1.2;color:#fff}
+  .prodi{color:var(--biru-m4);font-size:14px;margin-top:6px}
+  h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:26px 0 8px}
+  .ket, .kosong{color:var(--muted)} .ket{font-size:13.5px}
+  .kotak{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:10px}
+  /* Pratinjau admin (160, pemilik 2026-11-24) */
+  .kotak.pratinjau,.kotak.arah{background:#FFFBEF;border:1px solid #C9A227;border-left-width:5px}
+  .kotak.arah{margin:4px 0 12px;font-size:14px}
+  /* Mode latihan (pemilik 2026-11-24) */
+  .pita-latihan{position:sticky;top:0;z-index:50;background:#7A4A00;color:#fff;padding:8px 14px;font-size:13.5px;line-height:1.5}
+  .pita-latihan .b{margin-left:8px;padding:3px 10px;font-size:12.5px;background:#fff;color:#7A4A00;border:0;border-radius:6px;text-decoration:none;cursor:pointer}
+  .pilih{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .pilih label{flex:1 1 220px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+  .pilih label:has(input:checked){border-color:var(--biru);box-shadow:0 0 0 1px var(--biru)}
+  .pilih small{display:block;color:var(--muted);font-size:12.5px}
+  .fld{margin:10px 0}
+  .fld>label{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px}
+  .fld>label span{font-weight:400;color:var(--muted)}
+  .fld input:not([type=checkbox]), .fld textarea, .fld select{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+  .fld textarea{min-height:80px;resize:vertical}
+  .fld small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+  .cek{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+  .dua{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  @media (max-width:560px){.dua{grid-template-columns:1fr}}
+  .jebakan{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+  button.b{font:inherit;font-weight:600;font-size:14px;border-radius:7px;padding:9px 18px;cursor:pointer;border:1px solid var(--biru);background:var(--panel);color:var(--biru)}
+  button.utama{background:var(--biru);color:#fff}
+  button.b:disabled{opacity:.6;cursor:default}
+  button.b:focus-visible{outline:2px solid var(--biru);outline-offset:2px}
+  .msg{font-size:14px;margin-left:8px} .msg.buruk{color:var(--merah)} .msg.ok{color:var(--hijau)}
+  /* Batalkan pengajuan (161) */
+  details.kotak.batal>summary{cursor:pointer;font-weight:600;color:var(--merah)}
+  button.b.awas{border-color:var(--merah);color:var(--merah)}
+  /* Susunan halaman pengajuan (pemilik 2026-11-19) */
+  ol.langkah{margin:14px 0 6px;padding-left:22px;font-size:14.5px} ol.langkah li{margin:3px 0}
+  .info-jenis{margin:4px 0 2px;padding:8px 12px;border-left:3px solid var(--biru);background:var(--panel);font-size:13.5px;color:var(--ink)}
+  details.bantuan{margin-top:22px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--panel)}
+  details.bantuan>summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--biru)}
+  details.bantuan[open]{padding-bottom:14px}
+  details.bantuan h2{font-size:16.5px;margin:16px 0 4px;scroll-margin-top:12px}
+  /* Kiri bawah: kanan atas menutupi tombol Menu kepala situs (2026-11-19). */
+  .lencana-contoh{position:fixed;bottom:12px;left:12px;z-index:50;background:#b7791f;color:#fff;font-weight:700;font-size:12.5px;
+    letter-spacing:.06em;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.2);pointer-events:none}
+  .contoh-pita{margin:10px 0 14px;padding:10px 14px;border:2px dashed #b7791f;border-radius:10px;
+    background:#fff6dc;color:#4a3410;font-size:14px} .contoh-pita nav{margin:6px 0 2px} .contoh-pita .b{margin-top:8px}
+  .contoh-pita .ket{color:#4a3410}
+  /* Jalur proses */
+  .jalur{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  @media (max-width:640px){.jalur{grid-template-columns:1fr}}
+  .jalur li{border:1px solid var(--line);border-top:4px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel);font-size:13.5px}
+  .jalur li b{display:block;font-size:14px}
+  .jalur li.selesai{border-top-color:var(--hijau)} .jalur li.kini{border-top-color:var(--biru);box-shadow:0 0 0 1px var(--biru)}
+  .jalur li.kembali{border-top-color:var(--emas)} .jalur li.tolak{border-top-color:var(--merah)} .jalur li.batal{border-top-color:var(--muted)}
+  .jalur .tanda{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--muted)}
+  .jalur .cat{margin-top:4px;white-space:pre-line;color:var(--ink)}
+  .jalur.kemajuan .b.kecil{margin-top:4px}
+  .status{font-weight:600}
+  .nilai-layanan .bintang{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .nilai-layanan .bintang label{flex:1 1 90px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;cursor:pointer;text-align:center}
+  .nilai-layanan .bintang label:has(input:checked){border-color:var(--biru);background:var(--biru-m4, rgba(0,0,0,.04))}
+  .nilai-layanan .bintang input{position:absolute;opacity:0}
+  .nilai-layanan .bintang span{font-weight:700;font-size:18px}.nilai-layanan .bintang small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+  .nilai-layanan .bintang label:has(input:focus-visible){outline:2px solid var(--biru)}
+  .nilai-layanan textarea{width:100%;min-height:60px;margin:4px 0 8px}
+  h3.sub-h{font-size:14px;font-weight:600;color:var(--muted);margin:14px 0 0;text-transform:uppercase;letter-spacing:.04em}
+  .daftar{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+  .daftar li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line-soft);font-size:14px}
+  .daftar li:last-child{border-bottom:0}
+  .daftar .isi{flex:1;min-width:0;overflow-wrap:anywhere}
+  .daftar .meta{font-size:12.5px;color:var(--muted)}
+  .daftar li.prodi-berkas{background:var(--bg)}
+  /* Berkas yudisium (122): tanda per butir; berkas di bawah butirnya. */
+  .daftar.yud li{align-items:flex-start}
+  .tanda-yud{display:inline-block;min-width:62px;text-align:center;font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:999px;
+    margin-right:6px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+  .daftar.yud li.ada .tanda-yud{background:var(--hijau-m3,#e6f4ea);color:var(--hijau,#1e7b34);border-color:transparent}
+  .daftar.yud li.kurang .tanda-yud{background:var(--merah-m3);color:var(--merah);border-color:transparent}
+  .daftar.yud .meta .b{margin-left:6px}
+  .daftar.yud li.tunggu .tanda-yud{background:var(--kuning-m3,#fff4d6);color:var(--kuning,#8a5a00);border-color:transparent}
+  .ok-yud{color:var(--hijau,#1e7b34)} .tolak-yud{color:var(--merah)}
+  .b.kecil{padding:2px 8px;font-size:12.5px}
+  .unggah input[type=url],.unggah input:not([type]){font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:7px;min-width:0;flex:1 1 200px}
+  .tautan-yud{margin-top:10px}
+  .tautan-yud summary{cursor:pointer;color:var(--biru-2);font-size:14px}
+  .unggah{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .unggah select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+  .ringkas{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;font-size:14px}
+  .jadwal-kotak{border-left:4px solid var(--hijau)}
+  .ringkas dt{color:var(--muted)} .ringkas dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+  footer{margin-top:32px;font-size:13px;color:var(--muted)} footer a{color:var(--muted)}
+</style>
+<!-- muat-awal: dibuat stamp_versions.py; jangan disunting tangan -->
+<link rel="modulepreload" href="kerangka.js?v=3d03e078">
+<link rel="modulepreload" href="pengajuan-mhs.js?v=5a84f3eb">
+<link rel="modulepreload" href="rekap-kp.js?v=be8e5bf0">
+<link rel="modulepreload" href="pengajuan-contoh.js?v=4bf3c26d">
+<link rel="modulepreload" href="bimbingan-ta.js?v=9845e320">
+<link rel="modulepreload" href="dispensasi-kp.js?v=a6baabec">
+<link rel="modulepreload" href="ta-ubah.js?v=0187c74f">
+<link rel="modulepreload" href="fitur.js?v=261ab273">
+<link rel="modulepreload" href="kunjungan-publik.js?v=4da4a3e2">
+<link rel="modulepreload" href="kotak-teks.js?v=3f5e0029">
+<link rel="modulepreload" href="stempel-pdf.js?v=d9807bac">
+<link rel="modulepreload" href="tanda-tangan.js?v=cf141f0c">
+<link rel="modulepreload" href="form-yudisium.js?v=93a1fe35">
+<!-- /muat-awal -->
+</head>
+<body>
+<div class="hero" role="region" aria-label="Pembuka halaman"><div class="hero-in">
+  <a class="balik" href="layanan-mahasiswa.html">&larr; Layanan mahasiswa</a>
+  <h1>Pengajuan</h1><div class="prodi" id="hProdi"></div>
+  <p class="sub">KP, seminar/sidang TA, lomba, publikasi/luaran, kabar kegiatan, dan surat. Yudisium: <a href="yudisium-mahasiswa.html" style="color:#fff">Pendaftaran yudisium</a>.</p>
+</div></div>
+<main class="wrap" id="isi"><p class="kosong">Memuat…</p></main>
+<script src="config.js?v=698ad8ac"></script>
+<script src="galat.js?v=53ae101f"></script>
+<script>
+// Galat saat memuat skrip ditampilkan sebagai pesan, bukan halaman kosong.
+addEventListener('error', function (e) {
+  if (document.getElementById('galat-muat')) return;
+  var d = document.createElement('div');
+  d.id = 'galat-muat';
+  d.style.cssText = 'margin:16px;padding:12px 14px;border:1px solid var(--merah);' +
+    'background:var(--merah-m3);color:var(--ink);font:14px/1.5 system-ui,sans-serif';
+  d.textContent = 'Halaman gagal dimuat: ' + (e.message || 'galat skrip') +
+    '. Tekan Ctrl+Shift+R untuk memuat ulang tanpa cache; bila tetap muncul, kirim pesan ini ke admin.';
+  document.body.insertBefore(d, document.body.firstChild);
+});
+</script>
+<script type="module">
+// Kepala dan kaki bersama situs umum (pemilik 2026-11-19, tahap 2).
+import { pasangKerangka } from './kerangka.js?v=3d03e078';
+pasangKerangka({ aktif: 'mahasiswa', muat: true });
+// Mahasiswa tidak login (pemilik 2026-11-17). Tanpa token: formulir baru dan minta tautan lagi; Apps Script
+// membuat pengajuan dan mengirim tautan pribadi ke <NIM>@<domain kampus>. Dengan #t=<token> (dari email):
+// jalur proses, berkas, perbaikan isian, dan Kirim untuk diperiksa (fungsi mhs_* di patch 90).
+// Mode latihan (pemilik 2026-11-24, sosialisasi): ?latihan=1 memakai Supabase dan Apps Script TIRUAN (latihan/mock-sb.js,
+// data fiktif latihan/seed.json dari tools/buat_latihan.py). Semua isian dan unggahan hanya tersimpan di peramban ini;
+// tidak ada permintaan ke Supabase atau Google. Tanpa ?latihan: Supabase sungguhan seperti biasa.
+const LATIHAN = new URLSearchParams(location.search).has('latihan');
+if (LATIHAN) { window.LATIHAN = true; window.UPLOAD_URL = 'https://script.google.com/macros/s/latihan/exec'; }
+const { createClient } = LATIHAN ? await import('./latihan/mock-sb.js?v=33ac31e9')
+  : await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
+if (LATIHAN) pasangLatihan();
+// Pita MODE LATIHAN, mulai ulang, dan tautan ke pengajuan.html tetap membawa ?latihan=1.
+function pasangLatihan(){
+  const pita = document.createElement('div');
+  pita.className = 'pita-latihan'; pita.setAttribute('role', 'note');
+  pita.innerHTML = `<b>MODE LATIHAN</b> · data fiktif, hanya tersimpan di peramban ini, <b>tidak terkirim ke prodi</b>. Email berisi tautan
+    pribadi muncul di pojok kanan bawah. <button type="button" class="b" id="latihanUlang">Mulai ulang latihan</button>
+    <a class="b" href="pengajuan.html" data-keluar-latihan>Keluar dari latihan</a>`;
+  document.body.prepend(pita);
+  pita.querySelector('#latihanUlang').onclick = () => {
+    ['latihanDB', 'latihanN'].forEach(k => { try { localStorage.removeItem(k); } catch { /* diblokir */ } });
+    location.href = 'pengajuan.html?latihan=1';
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || a.hasAttribute('data-keluar-latihan')) return;
+    const u = new URL(a.getAttribute('href'), location.href);
+    if (u.origin === location.origin && u.pathname.endsWith('/pengajuan.html') && !u.searchParams.has('latihan')) {
+      u.searchParams.set('latihan', '1'); a.href = u.href;
+    }
+  }, true);
+}
+import { JENIS, LABEL_BERKAS, LABEL_STATUS, TINGKAT, BIDANG, jalur, bolehUbah, bacaAnggota, teksAnggota,
+         periksaIsian, judulPengajuan, keB64, bukaIsi, bukaBerkas, appsScript, labelStatus, jalurTahap, BERKAS_SELESAI, PROGRAM_KP, labelProgram,
+         periksaSelesai, bolehBatalMhs, JENIS_SURAT, TAHAP_TA, TAHAP_TA_AJU, TAHAP_PEMBIMBING_TA, penetapanTA, mkPilihanK26, mkPilihanBidang, teksCekMK, pembimbingCocok, pembimbingUrutKK, JENIS_PUB, TINGKAT_PUB, INDEKSASI, JENIS_LUARAN,
+         BERKAS_YUDISIUM_BAWAAN, kelengkapanYudisium, labelBerkas, JENIS_KEGIATAN, BERKAS_TA_BAWAAN, berkasTahapTA, TAHAP_TA_BERKAS, kemajuanTA, tglIndo, BATAS_KEMIRIPAN, teksKemiripan,
+         PB_LAIN, pembimbingDTPS, namaPembimbing, pbDitetapkanKP, SEMESTER_GG, opsiTahunAkademik, LAYANAN_AKADEMIK, formulirTtd, daftarPenguji, catatanSipil, teksBukanSipil } from './pengajuan-mhs.js?v=5a84f3eb';
+import { saranInstansi } from './rekap-kp.js?v=be8e5bf0';
+import { CONTOH_PENGAJUAN, contohPengajuan } from './pengajuan-contoh.js?v=4bf3c26d';
+import { HARI_OTOMATIS, CARA_BIMBINGAN, labelCara, statusBimbingan, periksaBimbingan, teksSyarat, teksSyaratKP } from './bimbingan-ta.js?v=9845e320';
+import { LABEL_STATUS_DISP, rentangDisp, ringkasMatkul } from './dispensasi-kp.js?v=a6baabec';
+import { pasangUbahMhs } from './ta-ubah.js?v=0187c74f';   // 276
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const sb = createClient(window.SB_URL, window.SB_KEY, { auth: { persistSession: false } });
+const tglWaktu = s => s ? new Date(s).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+const opsi = (xs, v) => xs.map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
+const TOKEN = (new URLSearchParams(location.hash.slice(1)).get('t') || '').trim();
+// Konfirmasi email alternatif (104): tautan #alt=<token> dari email kampus.
+const ALT = (new URLSearchParams(location.hash.slice(1)).get('alt') || '').trim();
+// Ruang KP (105): ?jenis=kp memilih jenis; usulan nama instansi dari data.json (mitra kerja sama + tempat KP).
+const JENIS_AWAL = (new URLSearchParams(location.search).get('jenis') || '').trim();
+// Lapor selesai KP (106/107): ?lapor=kp membuka formulir terpisah untuk KP yang sudah selesai.
+const LAPOR = (new URLSearchParams(location.search).get('lapor') || '').trim() === 'kp';
+// "Lihat seperti mahasiswa" (160, pemilik 2026-11-24): ?pratinjau=<id pengajuan>, dibuka admin/koordinator dari Pengajuan
+// mahasiswa. Data dari mhs_pratinjau_admin lewat sesi ruang kerja (klien kedua; `sb` di atas sengaja tanpa sesi).
+// Hanya-baca: semua tombol dan isian dikunci; hasil pemeriksaan tombol Kirim ditampilkan di atas.
+const PRATINJAU = +(new URLSearchParams(location.search).get('pratinjau') || 0) || 0;
+let PERIKSA = null;
+// Pengajuan baru setelah ditolak instansi (107): ?nim=&pembimbing= mengisi NIM dan usulan pembimbing lama.
+const NIM_AWAL = (new URLSearchParams(location.search).get('nim') || '').replace(/\D/g, '').slice(0, 15);
+const PB_AWAL = (new URLSearchParams(location.search).get('pembimbing') || '').trim();
+// ?contoh=<kunci> (pemilik 2026-11-19): contoh halaman tautan pribadi dengan data fiktif; tidak memanggil fungsi mhs_*.
+const CONTOH = (new URLSearchParams(location.search).get('contoh') || '').trim();
+let SARAN = [];
+function isiSaran(){
+  const dl = $('daftar_instansi');
+  if (dl) dl.innerHTML = SARAN.map(n => `<option value="${esc(n)}">`).join('');
+}
+let DOSEN = [], P = null;
+// TA (110): dosen dengan KK dan kk_cocok (pembimbing_pilihan_ta); KK = [{kode, nama}] dari data.json. null = patch 110 belum ada.
+let DOSEN_TA = null, KK = [];
+let MKP = [];   // 196: MK pilihan K26 dari data.json
+// Berkas yudisium (122): daftar dari yudisium_berkas_daftar(); tanpa patch 122 (situs coba, contoh) daftar bawaan.
+let YUD = BERKAS_YUDISIUM_BAWAAN;
+// Periode yudisium yang dibuka admin (257): null = tanpa patch 257 (situs coba lama, contoh), isian tanpa periode.
+let PERIODE_YUD = null;
+// Berkas seminar/sidang TA per tahap (174): daftar dari ta_berkas_daftar(); tanpa patch 174 daftar bawaan.
+let TAB = BERKAS_TA_BAWAAN;
+let BATAS = BATAS_KEMIRIPAN;   // 185: batas persen kemiripan sidang akhir (ta_kemiripan_batas)
+// Pengajuan seminar/sidang TA (bukan pengajuan pembimbing): daftar berkas tahapnya, atau null.
+// 176: termasuk pengajuan pembimbing TA (bukti terdaftar TA di SIUP).
+const berkasTA = p => p.jenis === 'ta' && TAHAP_TA_BERKAS.includes(p.data?.tahap_ta) ? berkasTahapTA(TAB, p.data.tahap_ta) : null;
+const NAMA_TAHAP_BERKAS = { penetapan_pembimbing: 'pengajuan pembimbing TA', seminar_proposal: 'seminar proposal', seminar_kemajuan: 'seminar kemajuan', sidang_akhir: 'sidang akhir' };
+
+function tulis(id, kelas, teks){ const m = $(id); m.className = 'msg ' + kelas; m.textContent = teks; }
+
+// Isian per jenis (dipakai formulir baru dan perbaikan).
+// 250: NIM (Anda atau anggota) yang tidak ada di data mahasiswa prodi ini, menurut pemeriksaan saat isian terakhir disimpan.
+const htmlBukanSipil = d => d.bukan_sipil?.length ? `<p class="ket"><b>Perhatian:</b> ${esc(teksBukanSipil(d.bukan_sipil))} tidak terdaftar
+  sebagai mahasiswa prodi ini. Pengajuan tetap bisa dikirim, tetapi hanya mahasiswa prodi ini yang dicatat di data prodi. Periksa
+  penulisan NIM.</p>` : '';
+function htmlIsian(jenis, d = {}, nama = '', pembimbing = ''){
+  // KP (107): mahasiswa mengusulkan; koordinator KP menetapkan sesuai kuota. Lapor selesai: pembimbing yang membimbing.
+  const usulKP = jenis === 'kp' && d.susulan !== 'selesai';
+  // 217: KP dan TA dari daftar DTPS; KP boleh "Pembimbing lain" (nama diketik).
+  // Luaran/karya mahasiswa juga dari daftar DTPS (pemilik 2026-12-07).
+  // Lomba juga DTPS + "Pembimbing lain" untuk pembimbing dari luar (pemilik 2026-12-07, patch 270).
+  const daftarPb = ['kp', 'ta', 'luaran', 'lomba'].includes(jenis) ? pembimbingDTPS(DOSEN, pembimbing) : DOSEN;
+  const bolehLain = jenis === 'kp' || jenis === 'lomba';
+  const lainKP = bolehLain && !pembimbing && !!d.pembimbing_lain;
+  const pb = `<div class="fld"><label for="f_pb">${usulKP ? 'Usulan dosen pembimbing KP' : `Dosen pembimbing ${jenis === 'kp' ? 'KP' : jenis === 'ta' ? 'TA' : 'lomba'}`}</label>
+    <select id="f_pb"${d._pbTetap ? ' disabled' : ''}><option value="">(pilih)</option>${daftarPb.map(x => `<option value="${x.id}"${x.id === pembimbing ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}${
+      bolehLain ? `<option value="${PB_LAIN}"${lainKP ? ' selected' : ''}>Pembimbing lain (tulis nama)</option>` : ''}</select>
+    ${bolehLain ? `<input id="f_pb_lain" maxlength="120" aria-label="Nama pembimbing lain" placeholder="${jenis === 'lomba'
+      ? 'Nama, gelar, dan instansi pembimbing' : 'Nama dan gelar dosen pembimbing'}"
+      value="${esc(d.pembimbing_lain)}"${lainKP ? '' : ' hidden'}>` : ''}
+    <small>${d._pbTetap ? '<b>Dosen pembimbing sudah ditetapkan koordinator KP;</b> hubungi koordinator KP bila perlu diganti. ' : ''}${['kp', 'ta', 'luaran', 'lomba'].includes(jenis) ? 'Daftar berisi dosen tetap prodi (DTPS). ' : ''}${bolehLain ? 'Pembimbing Anda tidak ada di daftar? Pilih "Pembimbing lain" dan tulis namanya. ' : ''}${usulKP ? 'Usulan Anda; koordinator KP menetapkan dosen pembimbing sesuai kuota.'
+      : jenis === 'kp' ? 'Dosen ini memeriksa laporan selesai Anda lebih dulu, lalu koordinator KP atau admin prodi.'
+      : jenis === 'lomba' ? 'Disahkan dosen ini atau pembina kemahasiswaan (siapa pun lebih dulu); pembimbing dari luar: pembina kemahasiswaan.'
+      : 'Dosen ini memeriksa pengajuan Anda lebih dulu, lalu admin prodi.'}</small></div>`;
+  const nm = `<div class="fld"><label for="f_nama">Nama lengkap</label><input id="f_nama" maxlength="120" autocomplete="name" value="${esc(nama)}"></div>`;
+  // Kabar kegiatan (144): dosen pendamping opsional; disahkan satu orang lalu terbit di kabar.html dan beranda.
+  if (jenis === 'kabar') return `${nm}
+    <div class="fld"><label for="f_judul">Judul kabar <span>(3–200 huruf)</span></label>
+      <input id="f_judul" maxlength="200" value="${esc(d.judul)}" placeholder="mis. Kunjungan lapangan ke proyek bendungan"></div>
+    <div class="dua">
+      <div class="fld"><label for="f_tgl">Tanggal kegiatan</label><input id="f_tgl" type="date" value="${esc(d.tanggal)}"></div>
+      <div class="fld"><label for="f_jk">Jenis kegiatan</label><select id="f_jk"><option value="">(pilih)</option>${opsi(JENIS_KEGIATAN, d.jenis_kegiatan)}</select></div>
+    </div>
+    <div class="fld"><label for="f_tempat">Tempat <span>(opsional)</span></label><input id="f_tempat" maxlength="200" value="${esc(d.tempat)}"></div>
+    <div class="fld"><label for="f_ring">Ringkasan <span>(20–1200 huruf; tampil di situs prodi)</span></label>
+      <textarea id="f_ring" maxlength="1200" style="min-height:120px" placeholder="Apa kegiatannya, siapa yang terlibat, apa hasilnya.">${esc(d.ringkasan)}</textarea></div>
+    <div class="fld"><label for="f_taut">Tautan <span>(opsional, mis. unggahan Instagram himpunan)</span></label>
+      <input id="f_taut" type="url" maxlength="300" value="${esc(d.tautan)}" placeholder="https://…"></div>
+    <div class="fld"><label for="f_pb">Dosen pendamping <span>(opsional)</span></label>
+      <select id="f_pb"><option value="">(tidak ada)</option>${pembimbingDTPS(DOSEN, pembimbing).map(x => `<option value="${x.id}"${x.id === pembimbing ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>
+      <small>Daftar berisi dosen tetap prodi (DTPS). Diverifikasi dosen ini, pembina kemahasiswaan, atau admin prodi (siapa pun lebih dulu). Tanpa dosen pendamping:
+        pembina kemahasiswaan atau admin prodi.</small></div>`;
+  if (jenis === 'yudisium') return `${nm}${PERIODE_YUD ? `
+    <div class="fld"><label for="f_periode">Periode yudisium</label>${PERIODE_YUD.length
+      ? `<select id="f_periode"><option value="">(pilih periode)</option>${PERIODE_YUD.map(x => `<option value="${x.id}"${String(x.id) === String(d.periode_id)
+        ? ' selected' : ''}>${esc(x.nama)} (berkas ditutup ${esc(tglIndo(x.tutup))})</option>`).join('')}</select>`
+      : '<input type="hidden" id="f_periode" value=""><p class="ket">Belum ada periode yudisium yang dibuka. Hubungi admin prodi.</p>'}
+      <small>Setelah berkas pertama diunggah, periode hanya bisa diubah admin prodi.</small></div>` : ''}
+    <div class="fld"><label for="f_judul">Judul Tugas Akhir <span>(opsional)</span></label><textarea id="f_judul" maxlength="400" style="min-height:60px">${esc(d.judul)}</textarea></div>
+    <div class="fld"><label for="f_cat">Catatan untuk admin prodi <span>(opsional, maks. 600 huruf)</span></label>
+      <textarea id="f_cat" maxlength="600" placeholder="mis. berkas TOEFL menyusul minggu depan">${esc(d.catatan)}</textarea></div>`;
+  if (jenis === 'luaran') return `${nm}${pb.replace('Dosen pembimbing lomba', 'Dosen pemeriksa (pembimbing/dosen terkait)')}
+    <div class="pilih" role="radiogroup" aria-label="Kategori">
+      <label><input type="radio" name="f_kat" value="publikasi"${d.kategori !== 'luaran' ? ' checked' : ''}><span>Publikasi<small>jurnal, prosiding, buku</small></span></label>
+      <label><input type="radio" name="f_kat" value="luaran"${d.kategori === 'luaran' ? ' checked' : ''}><span>Luaran<small>paten, hak cipta, desain industri,
+        merek, TTG, produk, buku ber-ISBN, book chapter</small></span></label></div>
+    <div class="fld"><label for="f_judul">Judul</label><textarea id="f_judul" maxlength="400" style="min-height:60px">${esc(d.judul)}</textarea></div>
+    <div class="dua">
+      <div class="fld" data-kat="publikasi"><label for="f_jp">Jenis publikasi</label><select id="f_jp"><option value="">(pilih)</option>${opsi(JENIS_PUB, d.jenis_pub)}</select></div>
+      <div class="fld" data-kat="luaran"><label for="f_jl">Jenis luaran</label><select id="f_jl"><option value="">(pilih)</option>${opsi(JENIS_LUARAN, d.jenis_luaran)}</select></div>
+      <div class="fld"><label for="f_th">Tahun terbit/terdaftar</label><input id="f_th" inputmode="numeric" maxlength="4" value="${esc(d.tahun)}"></div>
+      <div class="fld"><label for="f_bl">Bulan <span>(1–12, dianjurkan)</span></label><input id="f_bl" inputmode="numeric" maxlength="2" value="${esc(d.bulan)}"></div>
+      <div class="fld" data-kat="publikasi"><label for="f_tk">Tingkat</label><select id="f_tk"><option value="">(pilih)</option>${opsi(TINGKAT_PUB, d.tingkat)}</select></div>
+      <div class="fld" data-kat="publikasi"><label for="f_ix">Indeksasi</label><select id="f_ix"><option value="">(pilih)</option>${opsi(INDEKSASI, d.indeksasi)}</select></div>
+      <div class="fld" data-kat="publikasi"><label for="f_tb">Nama jurnal/prosiding/penerbit</label><input id="f_tb" maxlength="300" value="${esc(d.terbitan)}"></div>
+      <div class="fld" data-kat="luaran"><label for="f_no">Nomor (pendaftaran/HKI/sertifikat TKT/ISBN)</label><input id="f_no" maxlength="300" value="${esc(d.nomor)}"></div>
+      <div class="fld" data-kat="luaran"><label for="f_sh">Status paten <span>(paten saja)</span></label><select id="f_sh"><option value="">—</option>${opsi([['registered', 'Terdaftar'], ['granted', 'Diberikan (granted)'], ['komersial', 'Dikomersialkan']], d.status_hki)}</select></div>
+      <div class="fld" data-kat="luaran"><label for="f_tkt">TKT <span>(TTG/produk, 1–9)</span></label><input id="f_tkt" inputmode="numeric" maxlength="1" value="${esc(d.tkt)}"></div>
+    </div>
+    <div class="fld"><label for="f_doi">DOI atau URL <span>(opsional)</span></label><input id="f_doi" type="url" maxlength="300" value="${esc(d.doi_url)}" placeholder="https://doi.org/…"></div>
+    <div class="fld"><label for="f_anggota">Mahasiswa lain penulis/pencipta <span>(opsional; satu per baris: NIM - Nama)</span></label>
+      <textarea id="f_anggota">${esc(teksAnggota(d.anggota))}</textarea><div id="bukan_sipil">${htmlBukanSipil(d)}</div></div>
+    <label class="cek"><input type="checkbox" id="f_bd"${d.bersama_dosen ? ' checked' : ''}> Ditulis/dibuat bersama dosen prodi. Bila dicentang, karya ini
+      dicatat lewat karya dosen (dosen memasukkannya dengan Anda sebagai penulis), bukan sebagai karya mandiri mahasiswa.</label>`;
+  if (jenis === 'ta') return `${nm}
+    <div class="dua">
+      <div class="fld"><label for="f_tahap">Tahap</label><select id="f_tahap"><option value="">(pilih)</option>${opsi(DOSEN_TA ? TAHAP_TA_AJU : TAHAP_TA, d.tahap_ta)}</select>
+        <small>Mulai TA? Pilih <b>Pengajuan pembimbing TA</b> dulu; koordinator TA menetapkan pembimbing Anda.
+          Tahapnya berurutan: seminar kemajuan setelah seminar proposal lulus dan revisinya selesai, sidang akhir setelah seminar kemajuan.
+          Pembimbing yang ditetapkan tetap berlaku walau TA diambil di semester lain. Bila pembimbing 1 atau judul diganti, seminar proposal
+          diulang (tanpa mengambil Metodologi Penelitian lagi). Sidang akhir mewajibkan cek kemiripan.
+          Berkas wajib tiap tahap tampil di bagian Berkas setelah isian disimpan.</small></div>
+      <div class="fld" data-ta="pembimbing"><label for="f_kk">Kelompok keahlian topik TA</label>
+        <select id="f_kk"><option value="">(pilih)</option>${opsi(KK.map(k => [k.kode, k.nama]), d.kk_ta)}</select>
+        <small>Dosen dari kelompok keahlian ini tampil paling atas; pembimbing 1 boleh dari kelompok keahlian lain.</small></div>
+      <div class="fld" data-ta="pembimbing"><label for="f_kur">Kurikulum Anda</label>
+        <select id="f_kur"><option value="">(pilih)</option>${opsi([['K21', 'K21'], ['K26', 'K26']], d.kurikulum_ta)}</select>
+        <small>Mahasiswa K26: syarat TA sesuai bidang = mengambil 2 mata kuliah pilihan dari kelompok keahlian topik TA (telah, sedang,
+          atau akan diambil); koordinator TA memeriksanya dengan transkrip, KRS, atau rencana studi Anda.
+          <a href="peminatan.html" target="_blank" rel="noopener">Lihat peminatan dan MK pilihan</a>.</small></div>
+      ${(MKP_AWAL = d.mk_pilihan_ta || [], '')}<div class="fld" data-ta="pembimbing" id="f_mkp_f"><label for="f_mkp1">Dua mata kuliah pilihan sesuai bidang yang telah, sedang, atau akan Anda ambil</label>
+        <select id="f_mkp1" aria-label="MK pilihan 1"></select> <select id="f_mkp2" aria-label="MK pilihan 2"></select>
+        <small id="f_mkp_ket"></small></div>
+      ${pb.replace('Dosen pembimbing TA', 'Pembimbing 1')}
+    </div>
+    <p class="ket" data-ta="pembimbing">Pembimbing yang Anda pilih adalah usulan; koordinator TA menetapkan pembimbing menurut kelompok keahlian
+      dan kuota dosen.</p>
+    <p class="ket" data-ta="seminar">Bila pembimbing TA Anda sudah ditetapkan koordinator TA, seminar/sidang memakai pembimbing itu.</p>
+    <div class="fld"><label for="f_pb2">Pembimbing 2 <span>(opsional)</span></label>
+      <select id="f_pb2"><option value="">(tidak ada)</option>${pembimbingDTPS(DOSEN, d.pembimbing_2).map(x => `<option value="${x.id}"${x.id === d.pembimbing_2 ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}
+        <option value="${PB_LAIN}"${!d.pembimbing_2 && d.pembimbing_2_lain ? ' selected' : ''}>Pembimbing lain (tulis nama)</option></select>
+      <span id="f_pb2_luar" class="baris"${!d.pembimbing_2 && d.pembimbing_2_lain ? '' : ' hidden'}>   <!-- 218: nama, jabatan, instansi -->
+        <input id="f_pb2_lain" maxlength="120" aria-label="Nama pembimbing 2 lain" placeholder="Nama dan gelar pembimbing 2" value="${esc(d.pembimbing_2_lain)}">
+        <input id="f_pb2_jab" maxlength="120" aria-label="Jabatan pembimbing 2 lain" placeholder="Jabatan (opsional), mis. Lektor, Manajer Proyek" value="${esc(d.pembimbing_2_jabatan)}">
+        <input id="f_pb2_inst" maxlength="120" aria-label="Instansi pembimbing 2 lain" placeholder="Instansi, mis. Teknik Geologi UP, PT Contoh" value="${esc(d.pembimbing_2_instansi)}"></span>
+      <small>Daftar berisi dosen tetap prodi (DTPS); pembimbing 2 di luar daftar: pilih "Pembimbing lain" dan tulis namanya.
+        Belum punya pembimbing? <a href="layanan-mahasiswa.html#pembimbing" target="_blank" rel="noopener">Cari calon pembimbing TA</a>
+        menurut judul. Pembimbing 1 memeriksa kesiapan Anda (layak maju), lalu Koordinator TA menetapkan penguji dan admin prodi menetapkan jadwal serta ruang.</small></div>
+    <div class="fld"><label for="f_judul">Judul TA</label><textarea id="f_judul" maxlength="400" style="min-height:60px">${esc(d.judul)}</textarea></div>
+    <div class="fld" data-tahap="sidang_akhir"><label for="f_kemiripan">Persen kemiripan laporan akhir <span>(dari laporan cek kemiripan; maksimal ${esc(BATAS)} %)</span></label>
+      <input id="f_kemiripan" inputmode="decimal" maxlength="6" value="${esc(d.kemiripan_persen)}" placeholder="mis. 12,5">
+      <small>Wajib sebelum sidang akhir. Unggah laporannya di bagian Berkas (Laporan cek kemiripan); pembimbing 1, koordinator TA,
+        atau admin memeriksa angkanya. Di atas ${esc(BATAS)} %: perbaiki laporan dan cek ulang dulu.</small></div>
+    <label class="cek" data-tahap="seminar_proposal"><input type="checkbox" id="f_metopen"${d.metopen ? ' checked' : ''}> Seminar proposal ini bagian
+      dari MK Metodologi Penelitian semester ini (nilainya dipakai dosen Metopen). Jalur seminarnya sama dengan mahasiswa lain.</label>
+    <label class="cek" data-ta="seminar"><input type="checkbox" id="f_tampil"${d.tampil_nama ? ' checked' : ''}> Saya setuju nama saya ditampilkan
+      di jadwal seminar/sidang di situs prodi (tanpa NIM). Tanpa centang: ditulis "Mahasiswa TA".</label>`;
+  // 231: cuti akademik (formulir UP-SPMI/FR034/R00) dan pengunduran diri (kepada WR I); dosen wali ditentukan sistem.
+  if (LAYANAN_AKADEMIK.includes(jenis)) { const cuti = jenis === 'cuti';
+    return `${nm}
+    <div class="dua">
+      <div class="fld"><label for="f_sm">${cuti ? 'Semester cuti' : 'Terhitung semester'}</label><select id="f_sm"><option value="">(pilih)</option>${opsi(SEMESTER_GG, cuti ? d.semester_cuti : d.semester_mulai)}</select></div>
+      <div class="fld"><label for="f_ta">Tahun akademik</label><select id="f_ta"><option value="">(pilih)</option>${opsi(opsiTahunAkademik(), cuti ? d.ta_cuti : d.ta_mulai)}</select></div>
+    </div>
+    ${cuti ? `<div class="fld"><label for="f_ang">Angkatan <span>(tahun masuk, mis. 2023)</span></label><input id="f_ang" inputmode="numeric" maxlength="4" value="${esc(d.angkatan)}"></div>` : ''}
+    <div class="fld"><label for="f_alasan">${cuti ? 'Alasan cuti' : 'Alasan pengunduran diri'} <span>(minimal 10 huruf)</span></label>
+      <textarea id="f_alasan" maxlength="1500" style="min-height:100px">${esc(d.alasan)}</textarea>
+      <small>Hanya dibaca ${cuti ? 'dosen wali Anda, ' : ''}Kaprodi, dan admin prodi; tercetak di formulir yang Anda serahkan.</small></div>
+    <p class="ket">${cuti ? `Dosen wali diambil dari data perwalian prodi saat Anda menekan <b>Kirim</b>. Wajib mengunggah <b>dokumen pendukung</b>
+      alasan cuti. Setelah disetujui dosen wali dan Kaprodi, cetak formulirnya, tanda tangani bersama orang tua/wali di atas materai,
+      lalu serahkan ke Direktorat Akademik.` : `Setelah diketahui Kaprodi, cetak surat pernyataannya, tanda tangani di atas materai
+      bersama persetujuan orang tua/wali, lalu serahkan ke Direktorat Akademik.`}</p>`; }
+  if (jenis === 'surat') return `${nm}
+    <div class="fld"><label for="f_js">Jenis surat</label><select id="f_js"><option value="">(pilih)</option>${opsi(JENIS_SURAT, d.jenis_surat)}</select>
+      <small>Ditandatangani Kaprodi. Diproses admin prodi; surat yang sudah ditandatangani diunduh lewat tautan pribadi Anda.
+        Surat keterangan aktif kuliah tidak diterbitkan prodi.</small></div>
+    <div class="fld"><label for="f_kep">Keperluan</label><textarea id="f_kep" maxlength="600" placeholder="mis. syarat beasiswa, pengambilan data Tugas Akhir">${esc(d.keperluan)}</textarea></div>
+    <div class="fld" data-surat="izin_penelitian rekomendasi"><label for="f_tuj">Tujuan surat (kepada)</label><input id="f_tuj" maxlength="300" value="${esc(d.tujuan_surat)}" placeholder="mis. Kepala Dinas PUPR Kota …"></div>
+    <div class="fld" data-surat="izin_penelitian rekomendasi"><label for="f_alt">Alamat tujuan <span>(opsional)</span></label><input id="f_alt" maxlength="300" value="${esc(d.alamat_tujuan)}"></div>
+    <div class="fld" data-surat="izin_penelitian"><label for="f_jdl">Judul penelitian</label><input id="f_jdl" maxlength="300" value="${esc(d.judul_penelitian)}"></div>
+    <div class="dua" data-surat="izin_penelitian">
+      <div class="fld"><label for="f_lok">Lokasi <span>(opsional)</span></label><input id="f_lok" maxlength="300" value="${esc(d.lokasi)}"></div>
+      <div class="fld"><label for="f_wkt">Waktu pelaksanaan <span>(opsional)</span></label><input id="f_wkt" maxlength="300" value="${esc(d.waktu_pelaksanaan)}" placeholder="mis. Desember 2026 – Januari 2027"></div>
+    </div>`;
+  // Lapor selesai KP (106): tanggal diisi di laporan selesai.
+  const sus = d.susulan === 'selesai' ? 'selesai' : '';
+  if (jenis === 'kp') return `${nm}${pb}<input type="hidden" id="f_susulan" value="${esc(sus)}">
+    <div class="fld"><label for="f_program">Program</label><select id="f_program">${PROGRAM_KP.map(([k, l]) =>
+      `<option value="${k}"${(d.program || 'kp') === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+    <div class="fld"><label for="f_instansi">${sus ? 'Instansi tempat KP/magang' : 'Instansi tujuan KP/magang'}</label><input id="f_instansi" maxlength="300" value="${esc(d.instansi)}" list="daftar_instansi" autocomplete="off">
+      <datalist id="daftar_instansi"></datalist>
+      <small>Bila instansinya sudah pernah dipakai KP atau menjadi mitra prodi, pilih nama dari usulan supaya tercatat sama.</small></div>
+    <div class="fld"><label for="f_alamat">Alamat instansi <span>(opsional)</span></label><input id="f_alamat" maxlength="300" value="${esc(d.alamat_instansi)}"></div>
+    <div class="dua">
+      <div class="fld"><label for="f_bidang">Bidang/divisi <span>(opsional)</span></label><input id="f_bidang" maxlength="300" value="${esc(d.bidang_kerja)}"></div>
+      <div class="fld"><label for="f_kontak">Kontak instansi <span>(opsional)</span></label><input id="f_kontak" maxlength="300" value="${esc(d.kontak_instansi)}" placeholder="nama, jabatan, telepon/email"></div>
+      ${sus === 'selesai' ? '' : `<div class="fld"><label for="f_mulai">Rencana mulai <span>(opsional)</span></label><input id="f_mulai" type="date" value="${esc(d.rencana_mulai)}"></div>
+      <div class="fld"><label for="f_selesai">Rencana selesai <span>(opsional)</span></label><input id="f_selesai" type="date" value="${esc(d.rencana_selesai)}"></div>`}
+    </div>`;
+  return `${nm}${pb}
+    <div class="fld"><label for="f_keg">Nama kegiatan/lomba</label><input id="f_keg" maxlength="300" value="${esc(d.nama_kegiatan)}"></div>
+    <div class="dua">
+      <div class="fld"><label for="f_peny">Penyelenggara <span>(opsional)</span></label><input id="f_peny" maxlength="300" value="${esc(d.penyelenggara)}"></div>
+      <div class="fld"><label for="f_tgl">Tanggal lomba (hari pengumuman)</label><input id="f_tgl" type="date" value="${esc(d.tanggal)}"></div>
+      <div class="fld"><label for="f_tingkat">Tingkat</label><select id="f_tingkat"><option value="">(pilih)</option>${opsi(TINGKAT, d.tingkat)}</select></div>
+      <div class="fld"><label for="f_bid">Bidang</label><select id="f_bid"><option value="">(pilih)</option>${opsi(BIDANG, d.bidang)}</select></div>
+    </div>
+    <div class="fld"><label for="f_capaian">Capaian <span>(mis. Juara 1, Finalis)</span></label><input id="f_capaian" maxlength="300" value="${esc(d.capaian)}"></div>
+    <div class="fld"><label for="f_anggota">Anggota tim lain <span>(opsional; satu orang per baris: NIM - Nama)</span></label>
+      <textarea id="f_anggota">${esc(teksAnggota(d.anggota))}</textarea><div id="bukan_sipil">${htmlBukanSipil(d)}</div></div>
+    <div class="fld"><label for="f_cerita">Cerita singkat untuk situs prodi <span>(opsional, maks. 600 huruf)</span></label>
+      <textarea id="f_cerita" maxlength="600">${esc(d.cerita)}</textarea></div>
+    <label class="cek"><input type="checkbox" id="f_tampil"${d.tampil_nama ? ' checked' : ''}> Saya dan anggota tim setuju nama kami
+      ditampilkan di situs prodi bila prestasi ini disetujui (tanpa NIM). Tanpa centang: ditulis "Tim mahasiswa".</label>`;
+}
+
+// 217: kolom nama "Pembimbing lain" tampil bila pilihan itu dipilih (KP: f_pb, TA: f_pb2).
+function pasangLain(){
+  for (const [sel, kol] of [['f_pb', 'f_pb_lain'], ['f_pb2', 'f_pb2_luar']]) {
+    const s = $(sel), k = $(kol); if (!s || !k) continue;
+    const atur = () => { k.hidden = s.value !== PB_LAIN; };
+    s.addEventListener('change', () => { atur(); if (!k.hidden) (k.matches('input') ? k : k.querySelector('input')).focus(); }); atur();
+  }
+}
+
+// TA (110): tahap Pengajuan pembimbing menampilkan KK dan menyaring pembimbing 1 (KK sama atau berdekatan).
+let MKP_AWAL = [];   // 196: MK pilihan tersimpan, diisi saat formulir digambar
+function pasangTA(){
+  const th = $('f_tahap'); if (!th) return;
+  const pb = $('f_pb'), awal = pb.value;
+  const atur = () => {
+    const aju = th.value === TAHAP_PEMBIMBING_TA, kk = $('f_kk').value, pilih = pb.value || awal;
+    document.querySelectorAll('[data-ta]').forEach(el => { el.hidden = el.dataset.ta !== (aju ? 'pembimbing' : 'seminar'); });
+    // 196: MK pilihan K26 menurut KK; pilihan sebelumnya dipertahankan bila masih sebidang.
+    if ($('f_mkp_f')) {
+      $('f_mkp_f').hidden = !aju || $('f_kur').value !== 'K26';
+      const xs = mkPilihanBidang(MKP, kk), lama = [$('f_mkp1').value || MKP_AWAL[0], $('f_mkp2').value || MKP_AWAL[1]];
+      const isi = (el, v) => { el.innerHTML = `<option value="">${kk ? '(pilih)' : '(pilih kelompok keahlian dulu)'}</option>` + xs.map(m =>
+        `<option value="${esc(m.kode)}"${m.kode === v ? ' selected' : ''}>${esc(m.nama)} (${esc(m.kode)}, ${esc(m.sks)} sks)</option>`).join(''); };
+      isi($('f_mkp1'), lama[0]); isi($('f_mkp2'), lama[1]);
+      $('f_mkp_ket').textContent = kk && xs.length < 2 ? `Daftar MK pilihan K26 untuk bidang ini kurang dari 2; hubungi koordinator TA.` : '';
+    }
+    document.querySelectorAll('[data-tahap]').forEach(el => { el.hidden = !el.dataset.tahap.split(' ').includes(th.value); });   // 185
+    const dt = new Set(pembimbingDTPS(DOSEN, pilih).map(x => x.id));   // 217: pembimbing 1 dari daftar DTPS
+    const xs = (aju && DOSEN_TA ? pembimbingUrutKK(DOSEN_TA, kk) : DOSEN).filter(x => dt.has(x.id));   // 224: lintas KK boleh
+    pb.innerHTML = `<option value="">${aju && !kk ? '(pilih kelompok keahlian dulu)' : '(pilih)'}</option>` + xs.map(x =>
+      `<option value="${x.id}"${x.id === pilih ? ' selected' : ''}>${esc(x.nama)}${aju && kk && x.ket ? ` (${esc(x.kk || 'KK belum diisi')}${x.ket === 'berdekatan' ? ', berdekatan' : ''})` : ''}</option>`).join('');
+  };
+  th.onchange = atur; $('f_kk').onchange = atur; if ($('f_kur')) $('f_kur').onchange = atur; atur();
+}
+
+// Kolom publikasi/luaran mengikuti kategori (96).
+function pasangLuaran(){
+  const rs = document.querySelectorAll('[name=f_kat]'); if (!rs.length) return;
+  const atur = () => { const k = document.querySelector('[name=f_kat]:checked')?.value;
+    document.querySelectorAll('[data-kat]').forEach(el => { el.hidden = el.dataset.kat !== k; }); };
+  rs.forEach(r => { r.onchange = atur; }); atur();
+}
+
+function pasangSurat(){
+  const js = $('f_js'); if (!js) return;
+  const atur = () => document.querySelectorAll('[data-surat]').forEach(el => { el.hidden = !el.dataset.surat.split(' ').includes(js.value); });
+  js.onchange = atur; atur();
+}
+
+function bacaIsian(jenis){
+  const v = id => ($(id)?.value || '').trim();
+  if (jenis === 'luaran') {
+    const kat = document.querySelector('[name=f_kat]:checked')?.value || '';
+    const umum = { kategori: kat, judul: v('f_judul'), tahun: v('f_th'), bulan: v('f_bl'), doi_url: v('f_doi'),
+                   anggota: bacaAnggota($('f_anggota').value), bersama_dosen: $('f_bd').checked };
+    return { nama: v('f_nama'), pembimbing: v('f_pb'), data: kat === 'luaran'
+      ? { ...umum, jenis_luaran: v('f_jl'), nomor: v('f_no'), status_hki: v('f_sh'), tkt: v('f_tkt') }
+      : { ...umum, jenis_pub: v('f_jp'), tingkat: v('f_tk'), indeksasi: v('f_ix'), terbitan: v('f_tb') } };
+  }
+  if (jenis === 'ta') return { nama: v('f_nama'), pembimbing: v('f_pb'), data: { tahap_ta: v('f_tahap'), judul: v('f_judul'),
+    pembimbing_2: v('f_pb2') === PB_LAIN ? '' : v('f_pb2'), ...(v('f_pb2') === PB_LAIN ? { pembimbing_2_lain: v('f_pb2_lain'),   // 217
+      pembimbing_2_jabatan: v('f_pb2_jab'), pembimbing_2_instansi: v('f_pb2_inst') } : {}),   // 218
+    tampil_nama: $('f_tampil').checked, ...(v('f_tahap') === TAHAP_PEMBIMBING_TA ? { kk_ta: v('f_kk'),
+      kurikulum_ta: v('f_kur'), ...(v('f_kur') === 'K26' ? { mk_pilihan_ta: [v('f_mkp1'), v('f_mkp2')].filter(Boolean) } : {}) } : {}),   // 196
+    ...(v('f_tahap') === 'sidang_akhir' ? { kemiripan_persen: v('f_kemiripan') } : {}),   // 185
+    ...(v('f_tahap') === 'seminar_proposal' && $('f_metopen')?.checked ? { metopen: true } : {}) } };
+  if (jenis === 'yudisium') return { nama: v('f_nama'), pembimbing: '', data: { judul: v('f_judul'), catatan: v('f_cat'),
+    ...($('f_periode') ? { periode_id: v('f_periode') } : {}) } };   // 257
+  // Kabar (144): dosen pendamping kosong dikirim null (basis data: opsional).
+  if (jenis === 'kabar') return { nama: v('f_nama'), pembimbing: v('f_pb') || null, data: { judul: v('f_judul'), tanggal: v('f_tgl'),
+    jenis_kegiatan: v('f_jk'), tempat: v('f_tempat'), ringkasan: v('f_ring'), tautan: v('f_taut') } };
+  if (jenis === 'cuti') return { nama: v('f_nama'), pembimbing: '', data: { semester_cuti: v('f_sm'), ta_cuti: v('f_ta'), angkatan: v('f_ang'), alasan: v('f_alasan') } };
+  if (jenis === 'undur_diri') return { nama: v('f_nama'), pembimbing: '', data: { semester_mulai: v('f_sm'), ta_mulai: v('f_ta'), alasan: v('f_alasan') } };
+  if (jenis === 'surat') return { nama: v('f_nama'), pembimbing: '', data: { jenis_surat: v('f_js'), keperluan: v('f_kep'),
+    tujuan_surat: v('f_tuj'), alamat_tujuan: v('f_alt'), judul_penelitian: v('f_jdl'), lokasi: v('f_lok'), waktu_pelaksanaan: v('f_wkt') } };
+  const data = jenis === 'kp'
+    ? { program: v('f_program'), instansi: v('f_instansi'), alamat_instansi: v('f_alamat'), bidang_kerja: v('f_bidang'), kontak_instansi: v('f_kontak'),
+        rencana_mulai: v('f_mulai'), rencana_selesai: v('f_selesai'), susulan: v('f_susulan'),
+        ...(v('f_pb') === PB_LAIN ? { pembimbing_lain: v('f_pb_lain') } : {}) }   // 217
+    : { nama_kegiatan: v('f_keg'), penyelenggara: v('f_peny'), tanggal: v('f_tgl'), tingkat: v('f_tingkat'), bidang: v('f_bid'),
+        capaian: v('f_capaian'), anggota: bacaAnggota($('f_anggota').value), cerita: v('f_cerita'), tampil_nama: $('f_tampil').checked,
+        ...(v('f_pb') === PB_LAIN ? { pembimbing_lain: v('f_pb_lain') } : {}) };   // 270
+  // 217: "Pembimbing lain" = tanpa dosen di sistem (null; '' bukan uuid).
+  return { nama: v('f_nama'), pembimbing: v('f_pb') === PB_LAIN ? null : v('f_pb'), data };
+}
+
+// ---------- tanpa token: pengajuan baru ----------
+function halamanBaru(){
+  // Susunan (pemilik 2026-11-19): 3 langkah; kartu jenis ringkas, keterangan lengkap hanya untuk jenis terpilih; bantuan dilipat.
+  $('isi').innerHTML = `
+    <ol class="langkah">
+      <li><b>Pilih jenis</b> dan isi data di bawah.</li>
+      <li><b>Buka email kampus</b> Anda (NIM@domain mahasiswa; periksa juga Spam): tautan pribadi dikirim ke sana.</li>
+      <li>Lewat tautan itu <b>unggah berkas</b>, tekan <b>Kirim untuk diperiksa</b>, lalu pantau prosesnya.
+        <a href="pengajuan.html?contoh=baru">Lihat contoh halaman tautan pribadi</a>.</li>
+    </ol>
+    <form class="kotak" id="frm" novalidate>
+      <div class="pilih" role="radiogroup" aria-label="Jenis pengajuan">
+        <label><input type="radio" name="jenis" value="kp" checked><span>Kerja Praktik / magang<small>surat pengantar ke instansi</small></span></label>
+        <label><input type="radio" name="jenis" value="ta"><span>Seminar/sidang TA<small>proposal, kemajuan, sidang akhir</small></span></label>
+        <label><input type="radio" name="jenis" value="lomba"><span>Laporan lomba<small>lomba yang sudah diikuti</small></span></label>
+        <label><input type="radio" name="jenis" value="luaran"><span>Publikasi/luaran<small>artikel, prosiding, HKI, produk, buku</small></span></label>
+        <label><input type="radio" name="jenis" value="kabar"><span>Kabar kegiatan<small>kuliah tamu, kunjungan lapangan, seminar, kegiatan himpunan…</small></span></label>
+        <label><input type="radio" name="jenis" value="surat"><span>Permohonan surat<small>izin penelitian, rekomendasi</small></span></label>
+        <label><input type="radio" name="jenis" value="cuti"><span>Cuti akademik<small>persetujuan dosen wali dan Kaprodi</small></span></label>
+        <label><input type="radio" name="jenis" value="undur_diri"><span>Pengunduran diri<small>diketahui Kaprodi</small></span></label>
+      </div>
+      <p class="info-jenis" id="infoJenis"></p>
+      <div id="arahLapor"></div>
+      <div class="fld"><label for="f_nim">NIM</label><input id="f_nim" inputmode="numeric" maxlength="15" autocomplete="off"></div>
+      <div id="isian"></div>
+      <div class="jebakan" aria-hidden="true"><label for="f_situs">Situs web</label><input id="f_situs" type="text" tabindex="-1" autocomplete="off"></div>
+      <p><button type="submit" class="b utama" id="b_ajukan">Buat pengajuan dan kirim tautan</button><span class="msg" id="m_ajukan" role="status"></span></p>
+      <p class="ket">Berkas tidak tampil di situs. <a href="privasi.html">Kebijakan privasi</a>.</p>
+    </form>
+    <details class="bantuan" id="bantuan">
+      <summary>Butuh bantuan? Tautan hilang, email kampus bermasalah, atau KP sudah selesai</summary>
+      <h2 id="tautan">Tautan pengajuan hilang atau tidak berlaku</h2>
+      <form class="kotak" id="frmUlang" novalidate>
+        <p class="ket" style="margin-top:0">Tulis NIM; tautan baru untuk semua pengajuan Anda dikirim ke email kampus (tautan lama tidak berlaku lagi).</p>
+        <div class="fld"><label for="u_nim">NIM</label><input id="u_nim" inputmode="numeric" maxlength="15" autocomplete="off"></div>
+        <div class="jebakan" aria-hidden="true"><input id="u_situs" type="text" tabindex="-1" autocomplete="off"></div>
+        <button type="submit" class="b" id="b_ulang">Kirim tautan baru</button><span class="msg" id="m_ulang" role="status"></span>
+      </form>
+      <h2 id="email">Email kampus bermasalah</h2>
+      <form class="kotak" id="frmAlt" novalidate>
+        <p class="ket" style="margin-top:0">Daftarkan email alternatif (mis. Gmail). Tautan konfirmasi dikirim ke <b>email kampus</b>;
+          sesudah Anda membukanya, tautan dan kabar pengajuan dikirim ke email kampus <b>dan</b> email alternatif.</p>
+        <div class="fld"><label for="a_nim">NIM</label><input id="a_nim" inputmode="numeric" maxlength="15" autocomplete="off"></div>
+        <div class="fld"><label for="a_email">Email alternatif</label><input id="a_email" type="email" maxlength="120" autocomplete="email"></div>
+        <div class="jebakan" aria-hidden="true"><input id="a_situs" type="text" tabindex="-1" autocomplete="off"></div>
+        <button type="submit" class="b" id="b_alt">Kirim tautan konfirmasi</button><span class="msg" id="m_alt" role="status"></span>
+        <p class="ket">Email kampus sama sekali tidak bisa dibuka? Datang ke admin prodi atau koordinator KP/TA dengan KTM;
+          mereka bisa mendaftarkan email alternatif Anda langsung.</p>
+      </form>
+      <h2>KP sudah selesai sebelum layanan ini dipakai</h2>
+      <div class="kotak"><p style="margin:0">Laporkan lewat formulir <b>Pelaporan selesai KP</b>: tanpa surat permohonan dan surat pengantar.</p>
+        <p><a class="b" href="pengajuan.html?lapor=kp">Buka formulir pelaporan selesai KP</a></p></div>
+    </details>`;
+  const jenis = () => document.querySelector('[name=jenis]:checked').value;
+  const INFO_JENIS = {
+    kp: 'Diperiksa koordinator KP, yang juga menetapkan dosen pembimbing. Sudah diterima instansi tanpa surat pengantar? Ajukan juga, lalu unggah surat balasannya. Pelaporan selesai KP menyusul lewat tautan yang sama.',
+    ta: 'Diperiksa dosen pembimbing (layak maju), lalu Koordinator TA menetapkan penguji dan admin prodi menetapkan jadwal; lalu Anda input ke SIUP.',
+    lomba: 'Disahkan dosen pembimbing atau pembina kemahasiswaan (siapa pun lebih dulu), lalu tercatat sebagai prestasi mahasiswa.',
+    luaran: 'Karya Anda (juga yang mandiri) tercatat untuk akreditasi program studi.',
+    kabar: 'Diverifikasi dosen pendamping, pembina kemahasiswaan, atau admin prodi (siapa pun lebih dulu), lalu tampil di halaman Kabar kegiatan dan beranda situs prodi. Lewat tautan pribadi Anda mengunggah 1–6 foto kegiatan.',
+    surat: 'Surat ditandatangani Kaprodi dan diunduh lewat tautan pribadi Anda.',
+    cuti: 'Lewat tautan pribadi Anda: unduh formulir (terisi otomatis), cetak, tanda tangani di atas materai bersama orang tua/wali, pindai, lalu unggah sebagai PDF bersama dokumen pendukung. Dosen wali lalu Kaprodi membubuhkan QR tanda tangan elektronik pada PDF itu.',
+    undur_diri: 'Lewat tautan pribadi Anda: unduh surat pernyataan (terisi otomatis), cetak, tanda tangani di atas materai bersama orang tua/wali, pindai, lalu unggah sebagai PDF. Kaprodi membubuhkan QR tanda tangan elektronik (mengetahui) pada PDF itu.',
+    yudisium: `Diperiksa admin prodi per berkas (benar atau ditolak dengan alasan). Lewat tautan pribadi Anda mengunggah ${YUD.filter(x => x.wajib).length} berkas wajib (formulir pendaftaran, laporan TA, transkrip, surat bebas pinjam, foto, dan lainnya); berkas yang terlalu besar boleh berupa tautan Google Drive.` };
+  // Dua jalur KP (pemilik 2026-11-24): formulir ini untuk KP yang diajukan sejak layanan dipakai (alur lengkap); KP yang
+  // sudah selesai sebelumnya cukup dilaporkan lewat ?lapor=kp (106). Penunjuk tampil selama jenis KP dipilih.
+  const gambar = () => { $('infoJenis').textContent = INFO_JENIS[jenis()] || '';
+    $('arahLapor').innerHTML = jenis() === 'kp' ? `<div class="kotak arah"><b>KP Anda sudah selesai sebelum layanan ini dipakai?</b>
+      Jangan isi formulir pengajuan ini (formulir ini untuk KP baru: surat permohonan dan surat pengantar). Cukup laporkan KP Anda:
+      isi data KP, unggah laporan KP dan surat keterangan selesai.
+      <p style="margin:8px 0 0"><a class="b utama" href="pengajuan.html?lapor=kp">Laporkan KP yang sudah selesai</a></p></div>` : '';
+    $('isian').innerHTML = htmlIsian(jenis(), {}, '', jenis() === 'kp' && pembimbingDTPS(DOSEN).some(x => x.id === PB_AWAL) ? PB_AWAL : ''); pasangSurat(); pasangLuaran(); pasangTA(); pasangLain(); isiSaran(); };
+  // #tautan / #email / #bantuan (mis. dari "Cek pengajuan saya"): bantuan dibuka dan digulir ke bagiannya.
+  const sasaran = { '#tautan': 'tautan', '#email': 'email', '#bantuan': 'bantuan' }[location.hash];
+  if (sasaran) { $('bantuan').open = true; setTimeout(() => { $(sasaran).scrollIntoView(); if (sasaran === 'tautan') $('u_nim').focus({ preventScroll: true }); }, 0); }
+  document.querySelectorAll('[name=jenis]').forEach(r => { r.onchange = gambar; });
+  const awal = document.querySelector(`[name=jenis][value="${CSS.escape(JENIS_AWAL)}"]`);
+  if (awal) awal.checked = true;
+  if (NIM_AWAL) $('f_nim').value = NIM_AWAL;
+  gambar();
+  $('frm').onsubmit = async e => {
+    e.preventDefault();
+    const j = jenis(), x = bacaIsian(j), nim = $('f_nim').value.trim();
+    const g = periksaIsian(j, { nim, ...x });
+    if (g.length) return tulis('m_ajukan', 'buruk', g.join(' '));
+    $('b_ajukan').disabled = true; tulis('m_ajukan', '', 'Mengirim…');
+    try {
+      const out = await appsScript({ kind: 'mhs_ajukan', jenis: j, nim, nama: x.nama, pembimbing_id: x.pembimbing, data: x.data,
+                                     jebakan: $('f_situs').value });
+      $('frm').innerHTML = `<p><b>Pengajuan dibuat sebagai draf.</b> Tautan pribadi sudah dikirim ke <b>${esc(out.email || 'email kampus Anda')}</b>.
+        Buka email itu (periksa juga folder Spam/Junk) untuk mengunggah berkas${j === 'yudisium' && PERIODE_YUD
+          ? ' satu per satu; tiap berkas langsung diperiksa admin prodi (tidak perlu dikirim)' : ' dan menekan <b>Kirim untuk diperiksa</b>'}.</p>`;   // 257
+    } catch (err) { tulis('m_ajukan', 'buruk', err.message); $('b_ajukan').disabled = false; }
+  };
+  $('frmAlt').onsubmit = async e => {
+    e.preventDefault();
+    const nim = $('a_nim').value.trim(), email = $('a_email').value.trim();
+    if (!/^\d{6,15}$/.test(nim)) return tulis('m_alt', 'buruk', 'NIM harus angka 6–15 digit.');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return tulis('m_alt', 'buruk', 'Tulis alamat email alternatif yang sah.');
+    $('b_alt').disabled = true; tulis('m_alt', '', 'Mengirim…');
+    try {
+      const out = await appsScript({ kind: 'mhs_email_alt', nim, email, jebakan: $('a_situs').value });
+      tulis('m_alt', 'ok', `Tautan konfirmasi dikirim ke ${out.email || 'email kampus Anda'}; berlaku 2 hari.`);
+    } catch (err) { tulis('m_alt', 'buruk', err.message); }
+    finally { $('b_alt').disabled = false; }
+  };
+  $('frmUlang').onsubmit = async e => {
+    e.preventDefault();
+    const nim = $('u_nim').value.trim();
+    if (!/^\d{6,15}$/.test(nim)) return tulis('m_ulang', 'buruk', 'NIM harus angka 6–15 digit.');
+    $('b_ulang').disabled = true; tulis('m_ulang', '', 'Mengirim…');
+    try {
+      const out = await appsScript({ kind: 'mhs_tautan_ulang', nim, jebakan: $('u_situs').value });
+      tulis('m_ulang', 'ok', `Bila NIM ini punya pengajuan, tautan baru sudah dikirim ke ${out.email || 'email kampus'}.`);
+    } catch (err) { tulis('m_ulang', 'buruk', err.message); }
+    finally { $('b_ulang').disabled = false; }
+  };
+}
+
+// ---------- tanpa token, ?lapor=kp: pelaporan selesai KP untuk KP yang sudah selesai (106/107) ----------
+function halamanLapor(){
+  $('isi').innerHTML = `
+    <p class="ket">Formulir <b>Pelaporan selesai KP</b> untuk mahasiswa yang KP atau magangnya <b>sudah selesai</b> sebelum layanan
+      pengajuan dipakai. Belum KP, atau sedang KP? Pakai <a href="pengajuan.html?jenis=kp">Pengajuan KP</a> (yang sudah diterima instansi
+      mengunggah surat balasannya).</p>
+    <form class="kotak" id="frmLapor" novalidate>
+      <div class="fld"><label for="f_nim">NIM</label><input id="f_nim" inputmode="numeric" maxlength="15" autocomplete="off"></div>
+      <div id="isian"></div>
+      <div class="jebakan" aria-hidden="true"><label for="f_situs">Situs web</label><input id="f_situs" type="text" tabindex="-1" autocomplete="off"></div>
+      <p><button type="submit" class="b utama" id="b_ajukan">Buat laporan dan kirim tautan</button><span class="msg" id="m_ajukan" role="status"></span></p>
+    </form>
+    <div class="kotak"><b>Langkah berikutnya.</b> Tautan pribadi dikirim ke email kampus Anda. Lewat tautan itu:
+      <ol style="margin:6px 0 0 18px;padding:0">
+        <li>isi tanggal mulai dan selesai, pembimbing lapangan, dan ringkasan kegiatan;</li>
+        <li>unggah <b>laporan KP</b> dan <b>surat keterangan selesai</b> (logbook dan foto bila ada);</li>
+        <li>tekan <b>Kirim laporan selesai</b>: diperiksa dosen pembimbing, lalu koordinator KP atau admin prodi.</li>
+      </ol></div>
+    <p class="ket"><a href="pengajuan.html">Kembali ke halaman pengajuan</a></p>`;
+  $('isian').innerHTML = htmlIsian('kp', { susulan: 'selesai' }); pasangLain(); isiSaran();
+  $('frmLapor').onsubmit = async e => {
+    e.preventDefault();
+    const x = bacaIsian('kp'), nim = $('f_nim').value.trim();
+    const g = periksaIsian('kp', { nim, ...x });
+    if (g.length) return tulis('m_ajukan', 'buruk', g.join(' '));
+    $('b_ajukan').disabled = true; tulis('m_ajukan', '', 'Mengirim…');
+    try {
+      const out = await appsScript({ kind: 'mhs_ajukan', jenis: 'kp', nim, nama: x.nama, pembimbing_id: x.pembimbing, data: x.data,
+                                     jebakan: $('f_situs').value });
+      $('frmLapor').innerHTML = `<p><b>Laporan KP dibuat sebagai draf.</b> Tautan pribadi sudah dikirim ke <b>${esc(out.email || 'email kampus Anda')}</b>.
+        Buka email itu (periksa juga folder Spam/Junk), lalu isi laporan selesai, unggah laporan KP dan surat keterangan selesai,
+        dan tekan <b>Kirim laporan selesai</b>.</p>`;
+    } catch (err) { tulis('m_ajukan', 'buruk', err.message); $('b_ajukan').disabled = false; }
+  };
+}
+
+// ---------- dengan token: pengajuan saya ----------
+async function muat(){
+  if (PRATINJAU) {
+    const sbAdmin = createClient(window.SB_URL, window.SB_KEY);   // sesi login ruang kerja
+    const { data: { session } } = await sbAdmin.auth.getSession();
+    if (!session) throw new Error('Pratinjau khusus admin: masuk ruang kerja dulu, lalu buka lagi dari halaman Pengajuan mahasiswa.');
+    const { data, error } = await sbAdmin.rpc('mhs_pratinjau_admin', { p_id: PRATINJAU });
+    if (error) throw new Error(/mhs_pratinjau_admin/.test(error.message) ? 'Patch 160 belum dijalankan.' : error.message);
+    P = data.lihat; PERIKSA = data.periksa || [];
+    return;
+  }
+  const { data, error } = await sb.rpc('mhs_lihat', { p_token: TOKEN });
+  if (error) throw new Error(error.message);
+  P = data;
+  sb.rpc('mhs_dibuka', { p_token: TOKEN }).then(() => {}, () => {});   // 263: kabar status yang masih antre tidak dikirim lagi
+  await muatBimbingan();   // 175
+  await muatBimbinganKP(); // 226
+  await muatSeminarKP();   // 227
+  await muatDispensasi();  // 228
+  await muatKemajuan();    // 182
+}
+
+// Kemajuan TA dan pindah pengajuan (182, pemilik 2026-11-26): KEM = hasil mhs_kemajuan_ta(token); null = patch 182 belum
+// ada, pratinjau admin, atau contoh. Tanpa KEM: panel tidak tampil dan daftar "Semua pengajuan Anda" tidak bisa dibuka.
+let KEM = null;
+async function muatKemajuan(){
+  KEM = null;
+  if (!TOKEN) return;
+  try { const { data, error } = await sb.rpc('mhs_kemajuan_ta', { p_token: TOKEN }); if (!error && data) KEM = data; } catch (e) { /* tanpa 182 */ }
+}
+function htmlKemajuan(){
+  const xs = kemajuanTA(KEM);
+  return `<h3 class="sub-h" id="kemajuan-ta">Kemajuan TA Anda</h3>
+    <ol class="jalur kemajuan" aria-label="Kemajuan TA">${xs.map(t => `<li class="${t.keadaan}">
+      <span class="tanda">${{ selesai: 'selesai', kini: 'sekarang', nanti: 'berikutnya', kembali: 'perlu diperbaiki' }[t.keadaan]}</span>
+      <b>${esc(t.label)}</b>${t.ket ? `<div class="meta ket">${esc(t.ket)}</div>` : ''}
+      ${t.daftar ? `<button type="button" class="b kecil utama" data-daftar-ta="${esc(t.kode)}">Daftar ${esc(t.label.toLowerCase())}</button>` : ''}
+      ${t.id && t.id !== P.id ? `<button type="button" class="b kecil" data-pindah="${t.id}">Buka</button>` : t.id === P.id ? '<div class="meta ket">sedang dibuka</div>' : ''}</li>`).join('')}</ol>`;
+}
+// 229 (pemilik 2026-12-01): daftar seminar/sidang TA dari tautan ini, tanpa formulir awal dan tanpa email tautan baru. Draf berisi
+// pembimbing dan judul dari penetapan; bila pendaftaran tahap itu sudah berjalan, yang itu yang dibuka. Lalu pindah seperti Buka.
+async function daftarTA(tahap, tombol){
+  tombol.disabled = true;
+  const { data, error } = await sb.rpc('mhs_ta_lanjut', { p_token: TOKEN, p_tahap: tahap });
+  if (error || !data) { tombol.disabled = false; alert(/mhs_ta_lanjut/.test(error?.message || '') ? 'Fitur ini belum aktif (patch 229).' : (error?.message || 'Pendaftaran tidak bisa dibuat.')); return; }
+  location.hash = 't=' + encodeURIComponent(data); location.reload();
+}
+// Buka pengajuan lain dengan NIM yang sama dari tautan ini: kunci pembuka baru, lalu muat ulang dengan #t=<kunci>.
+async function pindah(id, tombol){
+  tombol.disabled = true;
+  const { data, error } = await sb.rpc('mhs_tautan_lain', { p_token: TOKEN, p_id: id });
+  if (error || !data) { tombol.disabled = false; alert(error?.message || 'Pengajuan tidak bisa dibuka.'); return; }
+  location.hash = 't=' + encodeURIComponent(data); location.reload();
+}
+
+// Catatan bimbingan TA (175, pemilik 2026-11-25): mahasiswa mencatat tiap bimbingan; pembimbing mengonfirmasi atau
+// mengembalikan; 14 hari tanpa tanggapan = terkonfirmasi otomatis. Syarat mendaftar seminar/sidang = jumlah terkonfirmasi.
+// BIMB = hasil mhs_bimbingan(token); null = bukan TA, pratinjau admin, contoh, atau patch 175 belum ada.
+let BIMB = null, UBAH_BIMB = null;
+async function muatBimbingan(){
+  BIMB = null;
+  if (!TOKEN || P?.jenis !== 'ta') return;
+  const { data, error } = await sb.rpc('mhs_bimbingan', { p_token: TOKEN });
+  if (!error && data) BIMB = data;
+}
+function htmlBimbingan(){
+  const b = BIMB, x = UBAH_BIMB ? b.catatan.find(c => c.id === UBAH_BIMB) || {} : {};
+  const hariIni = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const pb = b.pembimbing || [];
+  const kelas = { dikonfirmasi: 'ada', otomatis: 'ada', dikembalikan: 'kurang', menunggu: '' };
+  return `<h2 id="bimbingan">Catatan bimbingan</h2>
+    <p class="ket">Catat setiap bimbingan TA di sini; pembimbing mengonfirmasinya. Catatan yang ${b.hari_otomatis || HARI_OTOMATIS} hari tidak ditanggapi
+      terkonfirmasi otomatis. Bimbingan lama (sebelum situs dipakai) boleh dicatat juga. Tiap catatan boleh diberi satu lampiran (mis. draf bab;
+      PDF/JPG/PNG) selama belum terkonfirmasi; lampiran dihapus otomatis 30 hari setelah Anda lulus, catatannya tetap.</p>
+    <ul class="ket" style="margin:4px 0 8px 18px">${(b.syarat || []).map(s => `<li>${esc(teksSyarat(s))}</li>`).join('')}</ul>
+    ${pb.length ? `<details class="kotak"${UBAH_BIMB ? ' open' : ''}><summary><b>${UBAH_BIMB ? 'Ubah catatan bimbingan' : 'Catat bimbingan'}</b></summary>
+      <form id="frmBimb" novalidate><div class="dua">
+        <div class="fld"><label for="bm_tgl">Tanggal bimbingan</label><input id="bm_tgl" type="date" max="${hariIni}" value="${esc(x.tanggal || '')}"></div>
+        <div class="fld"><label for="bm_cara">Cara</label><select id="bm_cara">${CARA_BIMBINGAN.map(([k, l]) =>
+          `<option value="${k}"${k === (x.cara || 'tatap_muka') ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+        <div class="fld"><label for="bm_pb">Pembimbing</label><select id="bm_pb">${pb.map(d =>
+          `<option value="${esc(d.id)}"${d.id === (x.pembimbing_id || pb[0].id) ? ' selected' : ''}>${esc(d.nama)} (pembimbing ${d.ke})</option>`).join('')}</select></div></div>
+        <div class="fld"><label for="bm_topik">Topik yang dibahas</label><textarea id="bm_topik" maxlength="1000" placeholder="mis. Bab 3 metodologi: pemilihan data hujan">${esc(x.topik || '')}</textarea></div>
+        <div class="fld"><label for="bm_arahan">Arahan pembimbing dan rencana berikutnya <span>(opsional)</span></label>
+          <textarea id="bm_arahan" maxlength="2000">${esc(x.arahan || '')}</textarea></div>
+        <p><button type="submit" class="b utama" id="b_bimb">${UBAH_BIMB ? 'Simpan perubahan' : 'Simpan catatan'}</button>
+          ${UBAH_BIMB ? '<button type="button" class="b" id="b_bimb_batal">Batal</button>' : ''}<span class="msg" id="m_bimb" role="status"></span></p></form></details>`
+      : '<p class="kosong">Pembimbing TA Anda belum tercatat. Ajukan pembimbing TA dulu (Tahap: Pengajuan pembimbing TA).</p>'}
+    <ul class="daftar yud">${(b.catatan || []).map(c => { const s = statusBimbingan(c), bisa = !c.sah;
+      return `<li class="${kelas[s.kode]}"><div class="isi"><span class="tanda-yud">${esc(s.kode === 'menunggu' ? 'menunggu' : s.kode === 'dikembalikan' ? 'kembali' : '✓')}</span>
+        <b>${esc(tglPendek(c.tanggal))}</b> · ${esc(labelCara(c.cara))}${c.pembimbing ? ' · ' + esc(c.pembimbing) : ''}
+        <div>${esc(c.topik)}</div>${c.arahan ? `<div class="meta">Arahan: ${esc(c.arahan)}</div>` : ''}
+        <div class="meta">${esc(s.label)}${s.otomatisPada ? ` (otomatis terkonfirmasi ${esc(tglPendek(s.otomatisPada))} bila tidak ditanggapi)` : ''}${
+          c.catatan_pembimbing ? ` · Catatan pembimbing: ${esc(c.catatan_pembimbing)}` : ''}</div>
+        <div class="meta">${c.ada_lampiran ? `Lampiran: ${esc(c.lampiran_nama || 'berkas')} <button class="b kecil" data-lampiran-buka="${c.id}">Buka</button>`
+          : c.lampiran_dihapus ? 'Lampiran dihapus otomatis (30 hari setelah lulus).' : ''}${bisa ? ` <label class="b kecil" style="cursor:pointer">${c.ada_lampiran ? 'Ganti lampiran' : 'Lampirkan berkas'}
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" data-lampiran-unggah="${c.id}" hidden></label>` : ''}
+          ${bisa ? `<button class="b kecil" data-ubah-bimb="${c.id}">Ubah</button><button class="b kecil" data-hapus-bimb="${c.id}" aria-label="Hapus catatan">×</button>` : ''}</div></div></li>`; }).join('')
+      || '<li><span class="kosong">Belum ada catatan bimbingan.</span></li>'}</ul>`;
+}
+const tglPendek = s => s ? new Date(String(s).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+function pasangBimbingan(){
+  if (!BIMB || !$('bimbingan')) return;
+  const segarkan = async pesan => { await muatBimbingan(); UBAH_BIMB = null; halamanSaya(); if (pesan) tulis('m_bimb', 'ok', pesan); };
+  const f = $('frmBimb');
+  if (f) f.onsubmit = async e => {
+    e.preventDefault();
+    const x = { tanggal: $('bm_tgl').value, cara: $('bm_cara').value, pembimbing: $('bm_pb').value, topik: $('bm_topik').value, arahan: $('bm_arahan').value };
+    const g = periksaBimbingan(x, BIMB.pembimbing || []);
+    if (g.length) return tulis('m_bimb', 'buruk', g.join(' '));
+    $('b_bimb').disabled = true;
+    const { error } = await sb.rpc('mhs_bimbingan_simpan', { p_token: TOKEN, p_id: UBAH_BIMB, p_tanggal: x.tanggal, p_cara: x.cara,
+      p_pembimbing: x.pembimbing, p_topik: x.topik, p_arahan: x.arahan });
+    if (error) { $('b_bimb').disabled = false; return tulis('m_bimb', 'buruk', error.message); }
+    await segarkan('Catatan tersimpan; menunggu konfirmasi pembimbing.');
+    $('bimbingan').scrollIntoView({ block: 'start' });
+  };
+  if ($('b_bimb_batal')) $('b_bimb_batal').onclick = () => { UBAH_BIMB = null; halamanSaya(); $('bimbingan').scrollIntoView({ block: 'start' }); };
+  document.querySelectorAll('[data-ubah-bimb]').forEach(b => { b.onclick = () => { UBAH_BIMB = +b.dataset.ubahBimb; halamanSaya(); $('bimbingan').scrollIntoView({ block: 'start' }); }; });
+  // 179: lampiran (PDF/JPG/PNG) per catatan yang belum terkonfirmasi; dihapus otomatis 30 hari setelah lulus.
+  document.querySelectorAll('[data-lampiran-unggah]').forEach(x => { x.onchange = async () => {
+    const f = x.files[0]; if (!f) return;
+    tulis('m_bimb', '', `Mengunggah ${f.name}…`);
+    try { await appsScript({ kind: 'mhs_bimbingan_unggah', t: TOKEN, id: +x.dataset.lampiranUnggah, filename: f.name, data: await keB64(f) });
+      await segarkan('Lampiran terunggah.'); }
+    catch (e) { tulis('m_bimb', 'buruk', e.message); }
+  }; });
+  document.querySelectorAll('[data-lampiran-buka]').forEach(b => { b.onclick = async () => {
+    try { await bukaBerkas('mhs_bimbingan_buka:' + b.dataset.lampiranBuka, () => appsScript({ kind: 'mhs_bimbingan_buka', t: TOKEN, id: +b.dataset.lampiranBuka })); }
+    catch (e) { tulis('m_bimb', 'buruk', e.message); }
+  }; });
+  document.querySelectorAll('[data-hapus-bimb]').forEach(b => { b.onclick = async () => {
+    if (!confirm('Hapus catatan bimbingan ini?')) return;
+    const { error } = await sb.rpc('mhs_bimbingan_hapus', { p_token: TOKEN, p_id: +b.dataset.hapusBimb });
+    if (error) return tulis('m_bimb', 'buruk', error.message);
+    await segarkan('Catatan dihapus.');
+  }; });
+}
+
+// Catatan bimbingan KP (226, pemilik 2026-11-30): sama dengan TA tetapi satu pembimbing dan tanpa lampiran. Laporan selesai KP
+// (= daftar seminar KP) butuh minimal bimbingan terkonfirmasi (angka diatur koordinator KP). BIMB_KP = mhs_kp_bimbingan(token).
+let BIMB_KP = null, UBAH_BKP = null;
+async function muatBimbinganKP(){
+  BIMB_KP = null;
+  if (!TOKEN || P?.jenis !== 'kp') return;
+  try { const { data, error } = await sb.rpc('mhs_kp_bimbingan', { p_token: TOKEN }); if (!error && data) BIMB_KP = data; } catch (e) { /* tanpa 226 */ }
+}
+function htmlBimbinganKP(){
+  const b = BIMB_KP, x = UBAH_BKP ? (b.catatan || []).find(c => c.id === UBAH_BKP) || {} : {};
+  const hariIni = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const kelas = { dikonfirmasi: 'ada', otomatis: 'ada', dikembalikan: 'kurang', menunggu: '' };
+  const belum = ['draf', 'ditolak', 'dibatalkan'].includes(P.status);
+  return `<h2 id="bimbingan-kp">Catatan bimbingan KP</h2>
+    <p class="ket">Catat setiap bimbingan KP dengan dosen pembimbing; dosen mengonfirmasinya. Catatan yang ${b.hari_otomatis || HARI_OTOMATIS} hari
+      tidak ditanggapi terkonfirmasi otomatis. Bimbingan yang sudah lewat boleh dicatat juga.</p>
+    <p class="ket"><b>${esc(teksSyaratKP(b.syarat))}</b></p>
+    ${belum ? '<p class="kosong">Kirim pengajuan KP dulu; catatan bimbingan dibuka setelah pengajuan dikirim.</p>'
+      : !b.pembimbing ? '<p class="kosong">Dosen pembimbing KP Anda belum ditetapkan koordinator KP.</p>'
+      : `<details class="kotak"${UBAH_BKP ? ' open' : ''}><summary><b>${UBAH_BKP ? 'Ubah catatan bimbingan' : 'Catat bimbingan'}</b></summary>
+      <form id="frmBkp" novalidate><p class="ket">Dosen pembimbing: <b>${esc(b.pembimbing.nama)}</b></p><div class="dua">
+        <div class="fld"><label for="bk_tgl">Tanggal bimbingan</label><input id="bk_tgl" type="date" max="${hariIni}" value="${esc(x.tanggal || '')}"></div>
+        <div class="fld"><label for="bk_cara">Cara</label><select id="bk_cara">${CARA_BIMBINGAN.map(([k, l]) =>
+          `<option value="${k}"${k === (x.cara || 'tatap_muka') ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div>
+        <div class="fld"><label for="bk_topik">Topik yang dibahas</label><textarea id="bk_topik" maxlength="1000" placeholder="mis. Rencana kegiatan dan sistematika laporan KP">${esc(x.topik || '')}</textarea></div>
+        <div class="fld"><label for="bk_arahan">Arahan pembimbing dan rencana berikutnya <span>(opsional)</span></label>
+          <textarea id="bk_arahan" maxlength="2000">${esc(x.arahan || '')}</textarea></div>
+        <p><button type="submit" class="b utama" id="b_bkp">${UBAH_BKP ? 'Simpan perubahan' : 'Simpan catatan'}</button>
+          ${UBAH_BKP ? '<button type="button" class="b" id="b_bkp_batal">Batal</button>' : ''}<span class="msg" id="m_bkp" role="status"></span></p></form></details>`}
+    <ul class="daftar yud">${(b.catatan || []).map(c => { const s = statusBimbingan(c), bisa = !c.sah;
+      return `<li class="${kelas[s.kode]}"><div class="isi"><span class="tanda-yud">${esc(s.kode === 'menunggu' ? 'menunggu' : s.kode === 'dikembalikan' ? 'kembali' : '✓')}</span>
+        <b>${esc(tglPendek(c.tanggal))}</b> · ${esc(labelCara(c.cara))}${c.pembimbing ? ' · ' + esc(c.pembimbing) : ''}
+        <div>${esc(c.topik)}</div>${c.arahan ? `<div class="meta">Arahan: ${esc(c.arahan)}</div>` : ''}
+        <div class="meta">${esc(s.label)}${s.otomatisPada ? ` (otomatis terkonfirmasi ${esc(tglPendek(s.otomatisPada))} bila tidak ditanggapi)` : ''}${
+          c.catatan_pembimbing ? ` · Catatan pembimbing: ${esc(c.catatan_pembimbing)}` : ''}</div>
+        ${bisa ? `<div class="meta"><button class="b kecil" data-ubah-bkp="${c.id}">Ubah</button><button class="b kecil" data-hapus-bkp="${c.id}" aria-label="Hapus catatan">×</button></div>` : ''}
+        </div></li>`; }).join('') || '<li><span class="kosong">Belum ada catatan bimbingan.</span></li>'}</ul>`;
+}
+function pasangBimbinganKP(){
+  if (!BIMB_KP || !$('bimbingan-kp')) return;
+  const ke = () => $('bimbingan-kp').scrollIntoView({ block: 'start' });
+  const segarkan = async pesan => { await muatBimbinganKP(); UBAH_BKP = null; halamanSaya(); if (pesan) tulis('m_bkp', 'ok', pesan); };
+  const f = $('frmBkp');
+  if (f) f.onsubmit = async e => {
+    e.preventDefault();
+    const pb = BIMB_KP.pembimbing;
+    const x = { tanggal: $('bk_tgl').value, cara: $('bk_cara').value, pembimbing: pb.id, topik: $('bk_topik').value, arahan: $('bk_arahan').value };
+    const g = periksaBimbingan(x, [pb]);
+    if (g.length) return tulis('m_bkp', 'buruk', g.join(' '));
+    $('b_bkp').disabled = true;
+    const { error } = await sb.rpc('mhs_kp_bimbingan_simpan', { p_token: TOKEN, p_id: UBAH_BKP, p_tanggal: x.tanggal, p_cara: x.cara,
+      p_topik: x.topik, p_arahan: x.arahan });
+    if (error) { $('b_bkp').disabled = false; return tulis('m_bkp', 'buruk', error.message); }
+    await segarkan('Catatan tersimpan; menunggu konfirmasi dosen pembimbing.');
+    ke();
+  };
+  if ($('b_bkp_batal')) $('b_bkp_batal').onclick = () => { UBAH_BKP = null; halamanSaya(); ke(); };
+  document.querySelectorAll('[data-ubah-bkp]').forEach(b => { b.onclick = () => { UBAH_BKP = +b.dataset.ubahBkp; halamanSaya(); ke(); }; });
+  document.querySelectorAll('[data-hapus-bkp]').forEach(b => { b.onclick = async () => {
+    if (!confirm('Hapus catatan bimbingan ini?')) return;
+    const { error } = await sb.rpc('mhs_kp_bimbingan_hapus', { p_token: TOKEN, p_id: +b.dataset.hapusBkp });
+    if (error) return tulis('m_bkp', 'buruk', error.message);
+    await segarkan('Catatan dihapus.');
+  }; });
+}
+
+// Seminar KP (227, pemilik 2026-12-01): jadwal, berita acara, dan laporan final (tautan) di tautan mahasiswa. Nilai tidak ditampilkan
+// (nilai resmi lewat SIAKAD). SEMKP = mhs_kp_seminar(token); null = bukan KP tahap selesai, contoh, atau patch 227 belum ada.
+let SEMKP = null;
+async function muatSeminarKP(){
+  SEMKP = null;
+  if (!TOKEN || P?.jenis !== 'kp' || P?.tahap !== 'selesai') return;
+  try { const { data, error } = await sb.rpc('mhs_kp_seminar', { p_token: TOKEN }); if (!error && data) SEMKP = data; } catch (e) { /* tanpa 227 */ }
+}
+function htmlSeminarMhs(){
+  const s = SEMKP, j = s.jadwal, f = s.final || {};
+  const LBL = { belum: 'belum dikirim', menunggu: 'menunggu diperiksa dosen pembimbing', revisi: 'perlu revisi', disetujui: 'disetujui dosen pembimbing' };
+  const bisa = s.status === 'admin' && s.terlaksana && f.status !== 'disetujui';
+  const jam = x => String(x || '').replace(':', '.');
+  return `<h2 id="seminar-kp">Seminar KP</h2>
+    <p class="ket">Urutan: dosen pembimbing menyetujui laporan selesai (daftar seminar) → seminar dijadwalkan → seminar → berita acara →
+      Anda mengirim laporan final → dosen pembimbing menyetujui → KP disahkan prodi.</p>
+    <ul class="daftar yud">
+      <li class="${j ? 'ada' : ''}"><div class="isi"><b>Jadwal seminar</b><div>${j ? `${esc(tglPendek(j.tanggal))}, ${esc(jam(j.mulai))}–${esc(jam(j.selesai))}${
+          j.ruang ? ' · ' + esc(j.ruang) : ''}${j.tautan ? ` · <a href="${esc(j.tautan)}" target="_blank" rel="noopener">tautan daring</a>` : ''}`
+        : s.status === 'admin' ? 'Belum dijadwalkan; dosen pembimbing atau koordinator KP akan menjadwalkannya.'
+        : 'Dijadwalkan setelah laporan selesai disetujui dosen pembimbing.'}</div></div></li>
+      <li class="${s.terlaksana ? 'ada' : ''}"><div class="isi"><b>Berita acara</b><div>${s.terlaksana ? esc(s.berita_acara || '') : 'Diisi dosen pembimbing setelah seminar.'}</div></div></li>
+      <li class="${f.status === 'disetujui' ? 'ada' : f.status === 'revisi' ? 'kurang' : ''}"><div class="isi"><b>Laporan final</b>
+        <div>${esc(LBL[f.status] || f.status || '')}${f.url ? ` · <a href="${esc(f.url)}" target="_blank" rel="noopener">tautan Anda</a>` : ''}${
+          f.catatan ? ` · Catatan pembimbing: ${esc(f.catatan)}` : ''}</div></div></li></ul>
+    ${bisa ? `<form id="frmFinal" novalidate><div class="fld"><label for="fk_url">Tautan laporan KP final (Google Drive atau penyimpanan lain yang bisa dibuka prodi)</label>
+      <input id="fk_url" type="url" placeholder="https://drive.google.com/…" value="${esc(f.url || '')}"></div>
+      <p><button type="submit" class="b utama" id="b_final">${f.status === 'revisi' ? 'Kirim laporan final (revisi)' : 'Kirim laporan final'}</button>
+        <span class="msg" id="m_final" role="status"></span></p></form>` : ''}`;
+}
+function pasangSeminarMhs(){
+  const f = $('frmFinal');
+  if (!f) return;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const u = $('fk_url').value.trim();
+    if (!/^https:\/\/\S+$/.test(u)) return tulis('m_final', 'buruk', 'Tempel tautan https://… yang bisa dibuka prodi.');
+    $('b_final').disabled = true;
+    const { error } = await sb.rpc('mhs_kp_final_kirim', { p_token: TOKEN, p_url: u });
+    if (error) { $('b_final').disabled = false; return tulis('m_final', 'buruk', error.message); }
+    await muatSeminarKP(); halamanSaya();
+    tulis('m_final', 'ok', 'Laporan final terkirim; menunggu diperiksa dosen pembimbing.');
+    $('seminar-kp').scrollIntoView({ block: 'start' });
+  };
+}
+
+// Dispensasi KP (228, pemilik 2026-12-01): izin tidak menghadiri perkuliahan selama KP; disetujui Koordinator KP (QR).
+// Kelas dipilih dari jadwal kuliah semester tanggal mulai (mhs_kp_kelas); mata kuliah lain boleh diketik (maks. 3 di sini).
+// DISP = mhs_kp_dispensasi(token) {boleh, daftar}; null = bukan KP, contoh, atau patch 228 belum ada.
+let DISP = null, UBAH_DISP = null;
+async function muatDispensasi(){
+  DISP = null;
+  if (!TOKEN || P?.jenis !== 'kp') return;
+  try { const { data, error } = await sb.rpc('mhs_kp_dispensasi', { p_token: TOKEN }); if (!error && data) DISP = data; } catch (e) { /* tanpa 228 */ }
+}
+function htmlDispensasi(){
+  const d = DISP, x = UBAH_DISP ? (d.daftar || []).find(r => r.id === UBAH_DISP) || {} : {};
+  const lainX = (x.matkul || []).filter(m => !m.kelas_id);
+  const daftar = (d.daftar || []).map(r => `<li class="${r.status === 'disetujui' ? 'ada' : r.status === 'dikembalikan' ? 'kurang' : ''}"><div class="isi">
+      <b>${esc(rentangDisp(r.mulai, r.selesai))}</b> · ${esc(LABEL_STATUS_DISP[r.status] || r.status)}
+      <div class="meta">${esc(ringkasMatkul(r.matkul))}</div>
+      ${r.catatan ? `<div class="meta">Catatan Koordinator KP: ${esc(r.catatan)}</div>` : ''}
+      <div class="meta">${r.status === 'disetujui' && r.kode ? `<a class="b kecil" href="dispensasi-kp.html?k=${esc(r.kode)}" target="_blank" rel="noopener">Buka surat (cetak/PDF)</a>` : ''}
+        ${['menunggu', 'dikembalikan'].includes(r.status) ? `<button class="b kecil" data-ubah-disp="${r.id}">Ubah</button>
+          <button class="b kecil" data-batal-disp="${r.id}">Batalkan</button>` : ''}</div></div></li>`).join('');
+  const form = d.boleh ? `<details class="kotak"${UBAH_DISP ? ' open' : ''}><summary><b>${UBAH_DISP ? 'Ubah permohonan dispensasi' : 'Ajukan dispensasi'}</b></summary>
+    <form id="frmDisp" novalidate><div class="dua">
+      <div class="fld"><label for="ds_mulai">Tidak menghadiri kuliah sejak</label><input id="ds_mulai" type="date" value="${esc(x.mulai || '')}"></div>
+      <div class="fld"><label for="ds_selesai">sampai</label><input id="ds_selesai" type="date" value="${esc(x.selesai || '')}"></div></div>
+      <div class="fld"><label>Kelas yang tidak dapat dihadiri (dari jadwal kuliah semester itu)</label><div id="ds_kelas" class="ket">Isi tanggal mulai dulu.</div></div>
+      <div class="fld"><label>Mata kuliah lain, mis. dari prodi lain <span>(opsional)</span></label>
+        ${[0, 1, 2].map(i => { const m = lainX[i] || {}; return `<div class="dua" style="margin-bottom:4px">
+          <input data-dl="nama_mk" data-i="${i}" maxlength="150" placeholder="Nama mata kuliah" aria-label="Nama mata kuliah lain ${i + 1}" value="${esc(m.nama_mk || '')}">
+          <input data-dl="jadwal" data-i="${i}" maxlength="100" placeholder="Jadwal, mis. Rabu 13.00–15.00" aria-label="Jadwal mata kuliah lain ${i + 1}" value="${esc(m.jadwal || '')}">
+          <input data-dl="dosen" data-i="${i}" maxlength="200" placeholder="Dosen pengampu" aria-label="Dosen pengampu mata kuliah lain ${i + 1}" value="${esc(m.dosen || '')}"></div>`; }).join('')}</div>
+      <p><button type="submit" class="b utama" id="b_disp">${UBAH_DISP ? 'Kirim perbaikan' : 'Kirim permohonan'}</button>
+        ${UBAH_DISP ? '<button type="button" class="b" id="b_disp_batal">Batal</button>' : ''}<span class="msg" id="m_disp" role="status"></span></p></form></details>`
+    : '<p class="kosong">Dispensasi bisa diajukan setelah Anda melaporkan bahwa instansi menerima KP Anda dan dosen pembimbing KP ditetapkan.</p>';
+  return `<h2 id="dispensasi-kp">Dispensasi KP</h2>
+    <p class="ket">Izin tidak menghadiri perkuliahan selama KP. Disetujui Koordinator KP; suratnya bertanda tangan elektronik (QR), bisa dicetak,
+      Anda tanda tangani, lalu diberikan ke dosen pengampu. Dosen pembimbing dan dosen pengampu kelas yang dipilih juga melihatnya di ruang kerja.</p>
+    <p><span class="msg" id="m_disp_hasil" role="status"></span></p>${form}
+    <ul class="daftar yud">${daftar || '<li><span class="kosong">Belum ada permohonan dispensasi.</span></li>'}</ul>`;
+}
+async function muatKelasDisp(){
+  const el = $('ds_kelas'), t = $('ds_mulai')?.value;
+  if (!el) return;
+  if (!t) { el.textContent = 'Isi tanggal mulai dulu.'; return; }
+  const dipilih = new Set([...el.querySelectorAll('[data-kelas-disp]:checked')].map(c => +c.dataset.kelasDisp));
+  ((UBAH_DISP && (DISP.daftar || []).find(r => r.id === UBAH_DISP)?.matkul) || []).forEach(m => { if (m.kelas_id) dipilih.add(m.kelas_id); });
+  el.textContent = 'Memuat jadwal kuliah…';
+  const { data, error } = await sb.rpc('mhs_kp_kelas', { p_token: TOKEN, p_tanggal: t });
+  if (error) { el.textContent = error.message; return; }
+  el.innerHTML = (data || []).length ? `<input type="search" id="ds_cari" placeholder="Saring kode, mata kuliah, atau dosen" aria-label="Saring kelas" style="margin-bottom:4px">`
+    + data.map(k => `<label style="display:block" data-cari="${esc(`${k.kode_mk} ${k.nama_mk || ''} ${k.dosen || ''}`.toLowerCase())}">
+        <input type="checkbox" data-kelas-disp="${k.kelas_id}"${dipilih.has(k.kelas_id) ? ' checked' : ''}> ${esc(k.kode_mk)} ${esc(k.nama_mk || '')} kelas ${esc(k.kelas)}
+        · ${esc(k.jadwal || 'jadwal belum ada')} · ${esc(k.dosen || 'dosen belum ada')}</label>`).join('')
+    : 'Belum ada jadwal kuliah untuk semester itu di situs; tulis mata kuliahnya di bagian Mata kuliah lain.';
+  if ($('ds_cari')) $('ds_cari').oninput = () => {
+    const q = $('ds_cari').value.trim().toLowerCase();
+    el.querySelectorAll('label[data-cari]').forEach(l => { l.hidden = !!q && !l.dataset.cari.includes(q) && !l.querySelector('input').checked; });
+  };
+}
+function pasangDispensasi(){
+  if (!DISP || !$('dispensasi-kp')) return;
+  const ke = () => $('dispensasi-kp').scrollIntoView({ block: 'start' });
+  const segarkan = async pesan => { await muatDispensasi(); UBAH_DISP = null; halamanSaya(); if (pesan) tulis('m_disp_hasil', 'ok', pesan); ke(); };
+  if ($('ds_mulai')) { $('ds_mulai').onchange = muatKelasDisp; muatKelasDisp(); }
+  const f = $('frmDisp');
+  if (f) f.onsubmit = async e => {
+    e.preventDefault();
+    const mulai = $('ds_mulai').value, selesai = $('ds_selesai').value;
+    const kelas = [...document.querySelectorAll('[data-kelas-disp]:checked')].map(c => +c.dataset.kelasDisp);
+    const lain = [0, 1, 2].map(i => Object.fromEntries(['nama_mk', 'jadwal', 'dosen'].map(k => [k, f.querySelector(`[data-dl="${k}"][data-i="${i}"]`).value.trim()])))
+      .filter(m => m.nama_mk);
+    if (!mulai || !selesai) return tulis('m_disp', 'buruk', 'Isi tanggal mulai dan selesai.');
+    if (selesai < mulai) return tulis('m_disp', 'buruk', 'Tanggal selesai harus sama atau setelah tanggal mulai.');
+    if (!kelas.length && !lain.length) return tulis('m_disp', 'buruk', 'Pilih minimal satu mata kuliah yang tidak bisa dihadiri.');
+    $('b_disp').disabled = true;
+    const { error } = await sb.rpc('mhs_kp_dispensasi_ajukan', { p_token: TOKEN, p_id: UBAH_DISP, p_mulai: mulai, p_selesai: selesai, p_kelas: kelas, p_lain: lain });
+    if (error) { $('b_disp').disabled = false; return tulis('m_disp', 'buruk', error.message); }
+    await segarkan('Permohonan dispensasi terkirim; menunggu persetujuan Koordinator KP.');
+  };
+  if ($('b_disp_batal')) $('b_disp_batal').onclick = () => { UBAH_DISP = null; halamanSaya(); ke(); };
+  document.querySelectorAll('[data-ubah-disp]').forEach(b => { b.onclick = () => { UBAH_DISP = +b.dataset.ubahDisp; halamanSaya(); ke(); }; });
+  document.querySelectorAll('[data-batal-disp]').forEach(b => { b.onclick = async () => {
+    if (!confirm('Batalkan permohonan dispensasi ini?')) return;
+    const { error } = await sb.rpc('mhs_kp_dispensasi_batal', { p_token: TOKEN, p_id: +b.dataset.batalDisp });
+    if (error) return tulis('m_disp_hasil', 'buruk', error.message);
+    await segarkan('Permohonan dispensasi dibatalkan.');
+  }; });
+}
+
+// Pratinjau admin: pita di atas, hasil pemeriksaan tombol Kirim (bunyi pesan sama dengan yang dilihat mahasiswa), lalu
+// semua tombol, isian, dan unggahan dikunci supaya admin tidak mengubah apa pun atas nama mahasiswa.
+function kunciPratinjau(){
+  const isi = $('isi');
+  const periksa = PERIKSA.length ? PERIKSA.map(x => x.lolos
+      ? `<li><b>${esc(x.label)}</b>: <span class="msg ok">akan berhasil</span> (semua isian dan berkas wajib sudah lengkap).</li>`
+      : `<li><b>${esc(x.label)}</b>: akan ditolak. Mahasiswa melihat tulisan merah ini:<br><span class="msg buruk">${esc(x.pesan)}</span></li>`).join('')
+    : `<li>Tidak ada tombol kirim pada keadaan ini (status: ${esc(labelStatus(P))}).</li>`;
+  isi.insertAdjacentHTML('afterbegin', `<div class="kotak pratinjau" role="note">
+    <b>Pratinjau admin: tampilan ${esc(P.nama)} (${esc(P.nim)})</b>
+    <p class="ket" style="margin:4px 0">Hanya-baca: tombol dan isian dikunci, tautan pribadi mahasiswa tidak berubah. Berkas dibuka dari
+      halaman <a href="pengajuan-mahasiswa.html">Pengajuan mahasiswa</a>.</p>
+    <p style="margin:6px 0 2px"><b>Pemeriksaan tombol kirim</b></p><ul style="margin:0 0 4px 18px">${periksa}</ul></div>`);
+  isi.querySelectorAll('button, input, select, textarea').forEach(x => { if (!x.closest('.pratinjau')) x.disabled = true; });
+  isi.addEventListener('submit', e => e.preventDefault(), true);
+  isi.addEventListener('click', e => { if (e.target.closest('button')) { e.preventDefault(); e.stopPropagation(); } }, true);
+}
+
+function htmlJalur(xs){
+  return `<ol class="jalur" aria-label="Jalur proses">${xs.map(t => `<li class="${t.keadaan}">
+      <span class="tanda">${{ selesai: 'selesai', kini: 'sekarang', nanti: 'berikutnya', kembali: 'perlu diperbaiki', tolak: 'ditolak', batal: 'dibatalkan' }[t.keadaan]}</span>
+      <b>${esc(t.label)}</b>${t.waktu ? `<div class="meta ket">${esc(tglWaktu(t.waktu))}${t.oleh && t.oleh !== 'mahasiswa' ? ' · ' + esc(t.oleh) : ''}</div>` : ''}
+      ${t.catatan ? `<div class="cat">${esc(t.catatan)}</div>` : ''}</li>`).join('')}</ol>`;
+}
+
+// Laporan selesai KP (91): isian setelah pengajuan disetujui.
+function htmlSelesai(d = {}){
+  return `<div class="dua">
+      <div class="fld"><label for="s_mulai">Tanggal mulai KP</label><input id="s_mulai" type="date" value="${esc(d.tanggal_mulai)}"></div>
+      <div class="fld"><label for="s_selesai">Tanggal selesai KP</label><input id="s_selesai" type="date" value="${esc(d.tanggal_selesai)}"></div>
+      <div class="fld"><label for="s_pl">Pembimbing lapangan</label><input id="s_pl" maxlength="300" value="${esc(d.pembimbing_lapangan)}"></div>
+      <div class="fld"><label for="s_jab">Jabatan pembimbing lapangan <span>(opsional)</span></label><input id="s_jab" maxlength="300" value="${esc(d.jabatan_lapangan)}"></div>
+      <div class="fld"><label for="s_kon">Kontak pembimbing lapangan <span>(opsional)</span></label><input id="s_kon" maxlength="300" value="${esc(d.kontak_lapangan)}"></div>
+      <div class="fld"><label for="s_div">Bagian/proyek <span>(opsional)</span></label><input id="s_div" maxlength="300" value="${esc(d.divisi)}"></div>
+    </div>
+    <div class="fld"><label for="s_ring">Ringkasan kegiatan KP <span>(apa yang dikerjakan, hasilnya; minimal 30 huruf)</span></label>
+      <textarea id="s_ring" maxlength="3000" style="min-height:120px">${esc(d.ringkasan)}</textarea></div>`;
+}
+const bacaSelesai = () => { const v = id => ($(id)?.value || '').trim();
+  return { tanggal_mulai: v('s_mulai'), tanggal_selesai: v('s_selesai'), pembimbing_lapangan: v('s_pl'), jabatan_lapangan: v('s_jab'),
+           kontak_lapangan: v('s_kon'), divisi: v('s_div'), ringkasan: v('s_ring') }; };
+
+const lbl = (xs, k) => (xs.find(t => t[0] === k) || [, ''])[1];
+function ringkasLuaran(d){
+  return [['Kategori', d.kategori === 'luaran' ? 'Luaran (HKI, produk, buku)' : 'Publikasi'], ['Judul', d.judul],
+    ['Jenis', d.kategori === 'luaran' ? lbl(JENIS_LUARAN, d.jenis_luaran) : lbl(JENIS_PUB, d.jenis_pub)],
+    ['Tingkat / indeksasi', [lbl(TINGKAT_PUB, d.tingkat), lbl(INDEKSASI, d.indeksasi)].filter(Boolean).join(' · ')],
+    ['Terbitan', d.terbitan], ['Nomor', d.nomor], ['Status paten', d.status_hki], ['TKT', d.tkt],
+    ['Tahun', [d.bulan, d.tahun].filter(Boolean).join('/')], ['DOI/URL', d.doi_url], ['Anggota lain', teksAnggota(d.anggota)],
+    ['Bersama dosen prodi', d.bersama_dosen ? 'ya (dicatat lewat karya dosen)' : 'tidak (mandiri)']];
+}
+
+function halamanSaya(){
+  const p = P, J = JENIS[p.jenis], d = p.data || {}, ds = p.data_selesai || {};
+  const ubah = p.boleh_ubah ?? bolehUbah(p.status);                         // sebelum patch 91: status saja
+  const ubahPengajuan = (p.tahap || 'pengajuan') === 'pengajuan' && bolehUbah(p.status);
+  const jendelaSelesai = !!p.jendela_selesai, adaSelesai = p.jenis === 'kp' && (jendelaSelesai || p.tahap === 'selesai');
+  const jenisUnggah = ubahPengajuan ? J.berkas : BERKAS_SELESAI;
+  // Lapor selesai KP (106): langsung ke laporan selesai. Nilai lama 'berjalan' = pengajuan KP biasa (107).
+  const sus = p.jenis === 'kp' && d.susulan === 'selesai' ? 'selesai' : '';
+  const wajibAwal = sus === 'selesai' || penetapanTA(p) || LAYANAN_AKADEMIK.includes(p.jenis) ? null : J.wajib;   // pengajuan pembimbing TA (110): naskah tidak wajib
+  // 253: cuti/undur diri: formulir dicetak dari situs, ditandatangani basah, diunggah PDF; QR dibubuhkan dosen wali/Kaprodi.
+  const ftd = formulirTtd(p), layananAk = LAYANAN_AKADEMIK.includes(p.jenis);
+  const kotakFormulir = layananAk && ubahPengajuan ? `<div class="kotak"><b>${p.jenis === 'cuti' ? 'Formulir cuti akademik' : 'Surat pernyataan pengunduran diri'} bertanda tangan</b>
+      <ol style="margin:6px 0 0;padding-left:20px">
+        <li>Isi dan simpan isian di atas.</li>
+        <li><button type="button" class="b" id="b_formulir">Unduh ${p.jenis === 'cuti' ? 'formulir' : 'surat pernyataan'}</button>
+          terisi otomatis dari isian (pilih <b>Simpan sebagai PDF</b> atau cetak langsung).</li>
+        <li>Cetak, lalu tanda tangani di atas materai bersama orang tua/wali.</li>
+        <li>Pindai (scan) menjadi PDF, lalu unggah di <b>Berkas</b> di bawah dengan jenis <b>${esc(LABEL_BERKAS.formulir_ttd)}</b>.</li>
+      </ol>
+      <p class="ket" style="margin:6px 0 0">${ftd ? '<b>✓ Sudah diunggah.</b> Isian terkunci selama formulir itu ada; untuk mengubah isian, buang formulirnya dulu lalu unduh, cetak, dan unggah ulang.'
+        : 'Belum diunggah (wajib sebelum dikirim).'} ${p.jenis === 'cuti' ? 'Dosen wali, lalu Kaprodi,' : 'Kaprodi'} membubuhkan QR tanda tangan elektronik pada PDF Anda.</p></div>` : '';
+  // Jawaban instansi atas surat pengantar (107): diterima (surat balasan + tanggal mulai) atau ditolak (pengajuan ditutup).
+  const tahapAju = p.jenis === 'kp' && (p.tahap || 'pengajuan') === 'pengajuan';
+  const bisaJawab = tahapAju && p.status === 'disetujui' && !d.jawaban_instansi;
+  const ditolakInstansi = tahapAju && p.status === 'ditolak' && d.jawaban_instansi === 'ditolak';
+  // Pelaporan selesai KP dibuka setelah diterima instansi (pengajuan lama sebelum 107: laporkan diterima dulu).
+  const bukaSelesai = jendelaSelesai && (sus === 'selesai' || p.tahap === 'selesai' || d.jawaban_instansi === 'diterima');
+  // Sebelum jawaban instansi: surat balasan (atau lainnya); berkas laporan selesai menyusul setelah diterima.
+  const unggahan = !ubahPengajuan ? (bisaJawab ? ['surat_balasan', 'lainnya'] : jenisUnggah)
+    : sus === 'selesai' ? BERKAS_SELESAI : jenisUnggah;
+  const baru = `pengajuan.html?jenis=kp&nim=${encodeURIComponent(p.nim)}${p.pembimbing_id ? '&pembimbing=' + encodeURIComponent(p.pembimbing_id) : ''}`;
+  // Berkas bertanda "[ditolak …]" (106) adalah catatan surat ke instansi yang menolak: tidak bisa dibuang mahasiswa.
+  const bisaBuang = b => ubah && b.oleh !== 'prodi' && !(p.status === 'disetujui' && b.jenis === 'surat_permohonan')
+    && !String(b.nama || '').startsWith('[ditolak ') && b.periksa !== 'benar';   // 257: berkas yudisium benar tetap
+  const ringkas = p.jenis === 'luaran' ? ringkasLuaran(d)
+    : p.jenis === 'ta'
+    ? penetapanTA(p)
+      ? [['Tahap', 'Pengajuan pembimbing TA'], ['Kelompok keahlian', KK.find(k => k.kode === d.kk_ta)?.nama || d.kk_ta], ['Judul awal', d.judul],
+         [p.status === 'disetujui' ? 'Pembimbing (ditetapkan)' : 'Pembimbing', namaPembimbing(p)],
+         ['Kurikulum', d.kurikulum_ta],
+         ...(d.kurikulum_ta === 'K26' ? [['MK pilihan sesuai bidang', (d.mk_pilihan_ta || []).map(k => MKP.find(m => m.kode === k)?.nama || k).join('; ')],
+           ['Pemeriksaan koordinator TA', teksCekMK(d.mk_pilihan_cek)]] : [])]
+      : [['Tahap', (TAHAP_TA.find(t => t[0] === d.tahap_ta) || [, ''])[1]], ['Judul', d.judul],
+         ['Pembimbing', namaPembimbing(p)], ['Nama di jadwal publik', d.tampil_nama ? 'boleh ditampilkan' : 'tidak'],
+         ...(d.tahap_ta === 'sidang_akhir' ? [['Cek kemiripan', teksKemiripan(d, BATAS)]] : []),   // 185
+         ...(d.tahap_ta === 'seminar_proposal' && d.metopen ? [['Metodologi Penelitian', 'bagian dari MK Metopen semester ini']] : [])]
+    : p.jenis === 'yudisium' ? [['Periode', p.periode?.nama], ['Judul Tugas Akhir', d.judul], ['Catatan untuk admin', d.catatan]]
+    : p.jenis === 'kabar' ? [['Judul', d.judul], ['Tanggal', d.tanggal], ['Jenis kegiatan', lbl(JENIS_KEGIATAN, d.jenis_kegiatan)],
+       ['Tempat', d.tempat], ['Ringkasan', d.ringkasan], ['Tautan', d.tautan], ['Dosen pendamping', p.pembimbing]]
+    : p.jenis === 'surat'
+    ? [['Jenis surat', judulPengajuan(p)], ['Keperluan', d.keperluan], ['Tujuan', [d.tujuan_surat, d.alamat_tujuan].filter(Boolean).join(', ')],
+       ['Judul penelitian', d.judul_penelitian], ['Lokasi', d.lokasi], ['Waktu', d.waktu_pelaksanaan]]
+    : p.jenis === 'cuti'
+    ? [['Semester cuti', [d.semester_cuti, d.ta_cuti].filter(Boolean).join(' ')], ['Angkatan', d.angkatan], ['Alasan', d.alasan],
+       ['Dosen wali', namaPembimbing(p) || 'ditentukan dari data perwalian saat dikirim']]
+    : p.jenis === 'undur_diri'
+    ? [['Terhitung', [d.semester_mulai, d.ta_mulai].filter(Boolean).join(' ')], ['Alasan', d.alasan]]
+    : p.jenis === 'kp'
+    ? [['Program', labelProgram(d.program)], ['Instansi', d.instansi], ['Alamat', d.alamat_instansi], ['Bidang/divisi', d.bidang_kerja],
+       ['Kontak', d.kontak_instansi],
+       ['Rencana', [d.rencana_mulai, d.rencana_selesai].filter(Boolean).join(' s.d. ')],
+       ['Jawaban instansi', d.jawaban_instansi === 'diterima' ? `diterima${d.tanggal_mulai ? ', mulai KP ' + d.tanggal_mulai : ''}`
+         : d.jawaban_instansi === 'ditolak' ? `ditolak${d.alasan_instansi ? ': ' + d.alasan_instansi : ''}` : ''],
+       ['Dilaporkan', sus === 'selesai' ? 'setelah KP selesai' : '']]
+    : [['Kegiatan', d.nama_kegiatan], ['Penyelenggara', d.penyelenggara], ['Tanggal', d.tanggal],
+       ['Tingkat', (TINGKAT.find(t => t[0] === d.tingkat) || [, ''])[1]], ['Bidang', (BIDANG.find(t => t[0] === d.bidang) || [, ''])[1]],
+       ['Capaian', d.capaian], ['Anggota lain', teksAnggota(d.anggota)], ['Nama di situs', d.tampil_nama ? 'boleh ditampilkan' : 'tidak']];
+  if (catatanSipil(p)) ringkas.push(['Mahasiswa Sipil', catatanSipil(p)]);   // 250
+  const ringkasSelesai = [['Tanggal', [ds.tanggal_mulai, ds.tanggal_selesai].filter(Boolean).join(' s.d. ')], ['Pembimbing lapangan',
+    [ds.pembimbing_lapangan, ds.jabatan_lapangan].filter(Boolean).join(', ')], ['Kontak', ds.kontak_lapangan], ['Bagian/proyek', ds.divisi],
+    ['Ringkasan', ds.ringkasan]];
+  const pengantar = p.berkas.filter(b => b.jenis === 'surat_pengantar' || b.jenis === 'surat_jadi');
+  const tahapTA = new Map((KEM?.pengajuan || []).map(x => [x.id, x.tahap_ta]));   // 182: pengajuan pembimbing vs seminar
+  const semua = [{ id: p.id, jenis: p.jenis, status: p.status, tahap: p.tahap, judul: judulPengajuan(p), data: p.data, ini: true },
+    ...(p.lain || []).map(x => ({ ...x, data: { tahap_ta: tahapTA.get(x.id) } }))];
+  $('isi').innerHTML = `
+    <p class="ket">Halaman ini terbuka dengan tautan pribadi dari email kampus Anda. Jangan bagikan alamatnya.</p>
+    <h2>${esc(J.label)}${p.jenis === 'yudisium' ? (d.judul ? ': ' + esc(d.judul) : '') : ': ' + esc(judulPengajuan(p))}</h2>
+    <div>Status: <span class="status">${esc(labelStatus(p))}</span> · ${esc(p.nama)} (${esc(p.nim)})
+      ${J.tanpaPembimbing ? '' : (p.jenis === 'kabar' ? '· dosen pendamping ' : '· pembimbing ') + esc(namaPembimbing(p) || '—')}</div>
+    ${TOKEN ? '<div id="nilaiLayanan"></div>' : ''}
+    ${p.jenis === 'ta' && KEM ? htmlKemajuan() : ''}
+    ${p.jenis === 'ta' && KEM && TOKEN ? '<div id="taUbah"></div>' : ''}
+    ${sus === 'selesai' ? '<p class="ket">KP dilaporkan setelah selesai: tahap pengajuan dan surat pengantar dilewati.</p>'
+      : `${p.jenis === 'kp' ? '<h3 class="sub-h">Pengajuan KP</h3>' : p.jenis === 'ta' && KEM ? '<h3 class="sub-h">Proses pendaftaran ini</h3>' : ''}${htmlJalur(jalurTahap(p, 'pengajuan'))}`}
+    ${adaSelesai && (bukaSelesai || p.tahap === 'selesai') ? `<h3 class="sub-h">Pelaporan selesai KP</h3>${htmlJalur(jalurTahap(p, 'selesai'))}` : ''}
+    ${p.jenis === 'ta' && !penetapanTA(p) && p.penetapan_ta ? `<div class="kotak"><b>Pembimbing TA Anda (ditetapkan koordinator TA):</b>
+      ${esc([p.penetapan_ta.pembimbing, p.penetapan_ta.pembimbing_2].filter(Boolean).join(', '))}.
+      <span class="ket">Seminar/sidang ini memakai pembimbing tersebut.</span></div>` : ''}
+    ${p.jadwal ? `<div class="kotak jadwal-kotak"><b>Jadwal ${esc((TAHAP_TA.find(t => t[0] === d.tahap_ta) || [, 'seminar/sidang'])[1].toLowerCase())}
+      Anda${p.jadwal.status === 'ditunda' ? ' (DITUNDA)' : p.jadwal.status === 'batal' ? ' (DIBATALKAN)' : ''}</b>
+      <dl class="ringkas">${[['Tanggal', p.jadwal.tanggal ? new Date(p.jadwal.tanggal + 'T00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : ''],
+        ['Jam', p.jadwal.jam], ['Ruang', p.jadwal.ruang], ['Tautan daring', p.jadwal.tautan_daring],
+        // 249: penguji berurutan; penguji 1 = ketua sidang pada sidang akhir.
+        ...daftarPenguji(d.tahap_ta, p.jadwal.penguji, p.jadwal.penguji_luar).map(x => [x.label, x.nama])]
+        .filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      ${p.jadwal.hasil ? `<p><b>Hasil: ${esc({ lulus: 'Lulus', lulus_revisi: 'Lulus dengan revisi', mengulang: 'Mengulang' }[p.jadwal.hasil] || p.jadwal.hasil)}</b>${
+        p.jadwal.hasil === 'lulus_revisi' ? (p.jadwal.revisi_selesai ? ` · revisi selesai ${esc(tglIndo(p.jadwal.revisi_selesai))}`
+          : ` · batas revisi ${esc(p.jadwal.batas_revisi ? tglIndo(p.jadwal.batas_revisi) : '(belum ditetapkan)')}`) : ''}</p>
+        ${p.jadwal.catatan_revisi && !p.jadwal.revisi_selesai ? `<p class="ket" style="white-space:pre-line">Catatan revisi: ${esc(p.jadwal.catatan_revisi)}</p>` : ''}`
+      : '<p class="ket">Langkah berikutnya: input jadwal ini ke SIUP sesuai ketentuan universitas.</p>'}</div>` : ''}
+    ${pengantar.length ? `<div class="kotak"><b>${p.jenis === 'surat' ? 'Surat dari prodi sudah terbit.' : 'Surat pengantar dari prodi sudah tersedia.'}</b>
+      ${pengantar.map(b => `<button class="b" data-buka="${b.id}" style="margin-left:8px">Buka ${esc(b.nama || 'surat')}</button>`).join('')}</div>` : ''}
+    ${bisaJawab ? `<div class="kotak" id="kJawab"><b>Laporkan jawaban instansi atas surat pengantar</b>
+      <p class="ket" style="margin-top:4px">Setelah surat pengantar Anda kirim ke ${esc(d.instansi || 'instansi')}, laporkan jawabannya di sini.</p>
+      <div class="dua">
+        <div><b>Diterima</b><p class="ket" style="margin:2px 0 6px">Unggah <b>surat balasan instansi</b> di bagian Berkas, isi tanggal mulai KP.</p>
+          <div class="fld"><label for="j_mulai">Tanggal mulai KP</label><input id="j_mulai" type="date"></div>
+          <button class="b utama" id="b_terima">Laporkan diterima</button><span class="msg" id="m_terima" role="status"></span></div>
+        <div><b>Ditolak</b><p class="ket" style="margin:2px 0 6px">Pengajuan ini <b>ditutup</b>; lalu buat pengajuan baru untuk instansi lain
+          (diperiksa lagi oleh koordinator KP).</p>
+          <div class="fld"><label for="t_alasan">Alasan dari instansi <span>(mis. kuota penuh)</span></label>
+            <textarea id="t_alasan" maxlength="300" style="min-height:60px"></textarea></div>
+          <button class="b" id="b_tolak">Laporkan ditolak</button><span class="msg" id="m_tolak" role="status"></span></div>
+      </div></div>` : ''}
+    ${ditolakInstansi ? `<div class="kotak"><b>Pengajuan ini ditutup karena ditolak instansi.</b> Buat pengajuan KP baru untuk instansi lain;
+      NIM dan usulan pembimbing sudah terisi. <p><a class="b utama" href="${esc(baru)}">Buat pengajuan baru</a></p></div>` : ''}
+    ${jendelaSelesai && !bukaSelesai ? `<p class="ket">Pelaporan selesai KP terbuka setelah Anda melaporkan <b>diterima instansi</b>.</p>` : ''}
+    ${bukaSelesai ? `<div class="kotak"><b>Pelaporan selesai KP.</b> Setelah KP selesai, isi laporan selesai di bawah, unggah <b>laporan KP</b> dan
+      <b>surat keterangan selesai</b> (wajib), serta logbook dan foto bila ada, lalu tekan <b>Kirim laporan selesai</b>.
+      Diperiksa dosen pembimbing, lalu koordinator KP atau admin prodi.</div>` : ''}
+    ${layananAk && p.status === 'disetujui' && d.kode_verifikasi ? `<div class="kotak"><b>${p.jenis === 'cuti'
+      ? 'Cuti akademik Anda disetujui dosen wali dan Kaprodi.' : 'Pengunduran diri Anda sudah diketahui Kaprodi.'}</b>
+      ${ftd ? `Formulir Anda sudah dibubuhi QR tanda tangan elektronik. Unduh, lalu serahkan ke Direktorat Akademik sesuai ketentuan
+      (cetak bila diminta). <p style="margin:8px 0 0"><button class="b utama" data-buka="${ftd.id}">Unduh formulir ber-QR</button></p>`
+      : `Cetak formulirnya, tanda tangani di atas materai bersama orang tua/wali, lalu serahkan ke Direktorat Akademik.
+      <p style="margin:8px 0 0"><a class="b utama" href="formulir-mahasiswa.html?k=${encodeURIComponent(d.kode_verifikasi)}" target="_blank" rel="noopener">Cetak formulir</a></p>`}</div>` : ''}
+    ${p.jenis === 'yudisium' ? htmlYudisium(p, ubah, bisaBuang)
+      : berkasTA(p) ? htmlYudisium(p, ubah, bisaBuang, { daftar: berkasTA(p), judul: `Berkas ${NAMA_TAHAP_BERKAS[d.tahap_ta]}`, tautan: false,
+          ket: 'Tiap butir boleh lebih dari satu berkas; maks. 20 berkas. Berkas lain di luar daftar masuk <b>Lainnya</b>.' })
+      : `<h2>Berkas</h2>
+    <p class="ket">${ubahPengajuan && layananAk ? `Wajib sebelum dikirim: <b>${esc(LABEL_BERKAS.formulir_ttd)}</b>${p.jenis === 'cuti'
+      ? ` dan <b>${esc(LABEL_BERKAS.dokumen_pendukung)}</b>` : ''}. ` : ''}${ubahPengajuan && wajibAwal ? `Wajib sebelum dikirim: <b>${esc(LABEL_BERKAS[wajibAwal])}</b>${p.jenis === 'kp'
+      ? ' (atau <b>surat balasan instansi</b> bila Anda sudah diterima)' : ''}. ` : ''}${p.jenis === 'kabar'
+      ? 'Unggah 1–6 foto kegiatan (JPG/PNG); paling banyak 6 foto pertama yang tampil di situs. Jangan unggah foto yang memperlihatkan wajah orang yang tidak setuju dipublikasikan. ' : ''}${p.jenis === 'surat' ? 'Lampiran pendukung (mis. proposal) boleh diunggah, tidak wajib. ' : ''}${bukaSelesai
+      ? 'Wajib untuk laporan selesai: <b>Laporan KP</b> dan <b>Surat keterangan selesai</b>. ' : ''}Boleh lebih dari satu berkas per jenis; maks. 20 berkas.</p>
+    <ul class="daftar">${p.berkas.map(b => `<li class="${b.oleh === 'prodi' ? 'prodi-berkas' : ''}"><div class="isi">${esc(LABEL_BERKAS[b.jenis] || b.jenis)}
+      <div class="meta">${esc(b.nama)} · ${esc(tglWaktu(b.dibuat))}${b.oleh === 'prodi' ? ' · dari prodi' : ''}</div></div>
+      <button class="b" data-buka="${b.id}">Buka</button>${bisaBuang(b) ? `<button class="b" data-buang="${b.id}" aria-label="Buang berkas">×</button>` : ''}</li>`).join('')
+      || '<li><span class="kosong">Belum ada berkas.</span></li>'}</ul>
+    ${ubah ? `<div class="unggah"><select id="u_jenis" aria-label="Jenis berkas">${unggahan.map(k => `<option value="${k}">${esc(LABEL_BERKAS[k])}</option>`).join('')}</select>
+      <input type="file" id="u_berkas" multiple accept=".pdf,.jpg,.jpeg,.png">
+      <button class="b" id="b_unggah">Unggah</button><span class="msg" id="m_berkas" role="status"></span></div>
+      <p class="ket">PDF, JPG, atau PNG (berkas Word/Excel disimpan sebagai PDF dulu).</p>` : '<span class="msg" id="m_berkas" role="status"></span>'}`}
+    ${adaSelesai && (bukaSelesai || p.tahap === 'selesai') ? `<h2>Pelaporan selesai KP</h2>${bukaSelesai ? `<form class="kotak" id="frmSelesai" novalidate>${htmlSelesai(ds)}
+        <p><button type="submit" class="b" id="b_simpanS">Simpan laporan</button><span class="msg" id="m_simpanS" role="status"></span></p>
+        <p><button type="button" class="b utama" id="b_kirimS">Kirim laporan selesai</button><span class="msg" id="m_kirimS" role="status"></span></p></form>`
+      : `<dl class="kotak ringkas">${ringkasSelesai.filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}` : ''}
+    ${BIMB && p.jenis === 'ta' ? htmlBimbingan() : ''}
+    ${BIMB_KP && p.jenis === 'kp' ? htmlBimbinganKP() : ''}
+    ${SEMKP?.berlaku && p.jenis === 'kp' ? htmlSeminarMhs() : ''}
+    ${DISP && p.jenis === 'kp' ? htmlDispensasi() : ''}
+    <h2>${sus ? 'Data KP' : 'Isian pengajuan'}</h2>
+    ${ubahPengajuan ? `<form class="kotak" id="frmUbah" novalidate>${htmlIsian(p.jenis, { ...d, _pbTetap: pbDitetapkanKP(p) }, p.nama, p.pembimbing_id || '')}
+      <p><button type="submit" class="b" id="b_simpan">Simpan isian</button><span class="msg" id="m_simpan" role="status"></span></p></form>
+      ${sus === 'selesai' ? '<p class="ket">Isian ini ikut tersimpan saat Anda menekan <b>Kirim laporan selesai</b> di atas.</p>'
+        : p.jenis === 'yudisium' && PERIODE_YUD ? '<p class="ket">Berkas yudisium <b>tidak perlu dikirim</b>: begitu berkas diunggah, admin prodi langsung memeriksanya satu per satu. Isian terkunci setelah berkas pertama diunggah.</p>'
+        : `<div class="kotak"><b>Sudah lengkap?</b> Setelah dikirim, isian dan berkas terkunci sampai pemeriksaan selesai atau dikembalikan.
+        <p><button class="b utama" id="b_kirim">Kirim untuk diperiksa</button><span class="msg" id="m_kirim" role="status"></span></p></div>`}${kotakFormulir}`
+      : `<dl class="kotak ringkas">${ringkas.filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}
+    ${bolehBatalMhs(p) ? `<details class="kotak batal"><summary>Salah jalur atau tidak jadi? Batalkan pengajuan ini</summary>
+      <p class="ket">Pengajuan ditutup dan tidak bisa dibuka lagi; berkas yang Anda unggah dipindah ke Sampah. Sesudah itu Anda bisa
+        membuat pengajuan baru (mis. lewat <a href="pengajuan.html?lapor=kp">pelaporan KP yang sudah selesai</a>).</p>
+      <div class="fld"><label for="b_alasan">Alasan (opsional)</label><input id="b_alasan" maxlength="300" placeholder="mis. salah memilih jalur KP"></div>
+      <p><button type="button" class="b awas" id="b_batal">Ya, batalkan pengajuan</button><span class="msg" id="m_batal" role="status"></span></p></details>` : ''}
+    <h2>Semua pengajuan Anda</h2>
+    <p class="ket">Semua pengajuan dengan NIM ${esc(p.nim)}. ${KEM ? 'Tekan <b>Buka</b> untuk membuka pengajuan lain dari halaman ini.'
+      : 'Tiap pengajuan dibuka dengan tautannya sendiri dari email.'} Tautan hilang? <a href="pengajuan.html">Minta tautan baru</a> untuk semuanya sekaligus.</p>
+    <ul class="daftar">${semua.map(x => `<li><div class="isi">${esc(x.jenis === 'ta' && x.data?.tahap_ta === TAHAP_PEMBIMBING_TA ? 'Pembimbing TA'
+        : x.jenis === 'ta' && x.data?.tahap_ta ? (TAHAP_TA.find(t => t[0] === x.data.tahap_ta) || [, 'TA'])[1] : JENIS[x.jenis]?.singkat || x.jenis)}: ${esc(x.judul || '—')}
+      <div class="meta">${esc(labelStatus(x))}${x.ini ? ' · sedang dibuka' : ''}</div></div>
+      ${KEM && !x.ini ? `<button type="button" class="b kecil" data-pindah="${x.id}">Buka</button>` : ''}</li>`).join('')}</ul>
+    <p class="ket"><a href="pengajuan.html">Buat pengajuan baru</a> (tautannya dikirim ke email kampus).</p>`;
+  document.querySelectorAll('[data-buka]').forEach(b => { b.onclick = () => buka(+b.dataset.buka, b); });
+  document.querySelectorAll('[data-pindah]').forEach(b => { b.onclick = () => pindah(+b.dataset.pindah, b); });
+  document.querySelectorAll('[data-daftar-ta]').forEach(b => { b.onclick = () => daftarTA(b.dataset.daftarTa, b); });   // 229
+  if ($('taUbah')) pasangUbahMhs($('taUbah'), sb, TOKEN, DOSEN_TA || []).catch(() => {});   // 276
+  document.querySelectorAll('[data-buang]').forEach(b => { b.onclick = () => buang(+b.dataset.buang, b); });
+  if (ubah) $('b_unggah').onclick = unggah;
+  if (ubah && $('b_tautan')) $('b_tautan').onclick = tempelTautan;
+  if (ubahPengajuan) {
+    pasangSurat(); pasangLuaran(); pasangTA(); pasangLain(); isiSaran();
+    $('frmUbah').onsubmit = async e => { e.preventDefault(); await simpan(); };
+    if ($('b_kirim')) $('b_kirim').onclick = kirim;
+    // 253: isian disimpan dulu supaya formulir memuat isian terbaru; tab dibuka sebelum menunggu (tidak diblokir peramban).
+    if ($('b_formulir')) $('b_formulir').onclick = async () => {
+      const w = window.open('', '_blank'), url = 'formulir-mahasiswa.html#t=' + encodeURIComponent(TOKEN);
+      await simpanDiam();
+      if (w) w.location.href = url; else location.href = url;
+    };
+    if ($('b_batal')) $('b_batal').onclick = batalkan;
+  }
+  if (bisaJawab) { $('b_tolak').onclick = tolakInstansi; $('b_terima').onclick = terimaInstansi; }
+  if (bukaSelesai) {
+    $('frmSelesai').onsubmit = async e => { e.preventDefault(); await simpanSelesai(); };
+    $('b_kirimS').onclick = kirimSelesai;
+  }
+  pasangBimbingan();   // 175
+  pasangBimbinganKP(); // 226
+  pasangSeminarMhs();  // 227
+  pasangDispensasi();  // 228
+  gambarNilai();       // 194
+}
+
+// Nilai kepuasan layanan (194, pemilik 2026-11-27): setelah pengajuan berstatus akhir; boleh diubah 30 hari.
+// Tanpa patch 194 atau tanpa token (pratinjau admin, contoh): kartu tidak tampil.
+async function gambarNilai(){
+  const box = $('nilaiLayanan');
+  if (!box || !TOKEN) return;
+  let r;
+  try { const res = await sb.rpc('mhs_nilai_lihat', { p_token: TOKEN }); if (res.error) return; r = res.data; } catch (e) { return; }
+  if (!r || (!r.boleh && !r.skor)) return;
+  const LBL = ['', 'Sangat kurang', 'Kurang', 'Cukup', 'Baik', 'Sangat baik'];
+  box.innerHTML = `<div class="kotak nilai-layanan"><b>Nilai layanan ini</b>
+    <p class="ket">Bagaimana pelayanan program studi untuk pengajuan ini? Nilai Anda dibaca pengelola prodi untuk perbaikan layanan
+      dan hanya rata-ratanya yang tampil di situs.${r.boleh ? ' Bisa diubah dalam 30 hari.' : ''}</p>
+    <div class="bintang" role="radiogroup" aria-label="Nilai 1 sampai 5">${[1, 2, 3, 4, 5].map(n =>
+      `<label><input type="radio" name="nl_skor" value="${n}"${r.skor === n ? ' checked' : ''}${r.boleh ? '' : ' disabled'}><span>${n}<small>${LBL[n]}</small></span></label>`).join('')}</div>
+    <textarea id="nl_kom" maxlength="1000" placeholder="Komentar (opsional): apa yang sudah baik, apa yang perlu diperbaiki"${r.boleh ? '' : ' disabled'}>${esc(r.komentar || '')}</textarea>
+    ${r.boleh ? '<button type="button" class="b" id="nl_simpan">Simpan nilai</button>' : ''} <span class="msg" id="nl_m" role="status">${r.skor ? 'Terima kasih, nilai Anda sudah tersimpan.' : ''}</span></div>`;
+  const b = $('nl_simpan');
+  if (b) b.onclick = async () => {
+    const skor = +(document.querySelector('input[name="nl_skor"]:checked')?.value || 0);
+    if (!skor) return tulis('nl_m', 'err', 'Pilih nilai 1 sampai 5.');
+    b.disabled = true;
+    const { error } = await sb.rpc('mhs_nilai', { p_token: TOKEN, p_skor: skor, p_komentar: $('nl_kom').value.trim() || null });
+    b.disabled = false;
+    tulis('nl_m', error ? 'err' : 'ok', error ? 'Gagal: ' + error.message : 'Terima kasih, nilai Anda tersimpan.');
+  };
+}
+
+// Berkas yudisium (122): daftar kelengkapan per butir; tiap butir boleh lebih dari satu berkas; berkas yang melebihi
+// batas unggah boleh berupa tautan Google Drive (dibuka langsung, dibuang = barisnya saja).
+// 174: dipakai juga untuk berkas seminar/sidang TA per tahap (o = { daftar, judul, ket, tautan: false }).
+function htmlYudisium(p, ubah, bisaBuang, o = {}){
+  const daftar = o.daftar || YUD, tautan = o.tautan !== false;
+  // 257: yudisium diperiksa per berkas (benar = centang hijau, ditolak + alasan); berkas TA (o.daftar) tetap seperti 174.
+  const periksa = !o.daftar && (!!PERIODE_YUD || p.berkas.some(f => 'periksa' in f));
+  const k = kelengkapanYudisium(daftar, p.berkas);
+  const kurang1 = (periksa ? k.butir.find(b => b.wajib && ['belum', 'ditolak'].includes(b.status)) : k.butir.find(b => b.wajib && !b.berkas.length))?.kode;
+  const tutup = b => periksa && b.status === 'benar' && b.kode !== 'yud_bukti_tambahan';
+  const pilihan = id => `<select id="${id}" aria-label="Jenis berkas">${k.butir.map(b => `<option value="${esc(b.kode)}"${b.kode === kurang1 ? ' selected' : ''}${
+    tutup(b) ? ' disabled' : ''}>${(periksa ? b.status === 'benar' : b.berkas.length) ? '✓ ' : periksa && b.status === 'ditolak' ? '✗ ' : ''}${esc(b.label)}${
+    b.wajib ? '' : ' (opsional)'}</option>`).join('')}</select>`;
+  const TANDA = { benar: '✓ benar', menunggu: 'diperiksa', ditolak: '✗ ditolak' };
+  const tanda = b => periksa ? (TANDA[b.status] || (b.wajib ? 'belum' : 'opsional')) : b.berkas.length ? '✓ ada' : b.wajib ? 'belum' : 'opsional';
+  const kelas = b => periksa ? ({ benar: 'ada', ditolak: 'kurang', menunggu: 'tunggu' }[b.status] || (b.wajib ? 'kurang' : ''))
+    : b.berkas.length ? 'ada' : b.wajib ? 'kurang' : '';
+  const hasil = f => !periksa ? '' : f.periksa === 'benar' ? ' · <b class="ok-yud">✓ benar</b>'
+    : f.periksa === 'ditolak' ? ` · <b class="tolak-yud">ditolak: ${esc(f.periksa_catatan || '')}</b>` : ' · menunggu diperiksa';
+  const berkas = f => `<div class="meta">${f.tautan ? 'Tautan: ' : ''}${esc(f.nama)} · ${esc(tglWaktu(f.dibuat))}${hasil(f)}
+    ${f.tautan && f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">Buka tautan</a>` : `<button class="b kecil" data-buka="${f.id}">Buka</button>`}${
+    bisaBuang(f) ? `<button class="b kecil" data-buang="${f.id}" aria-label="Buang berkas">×</button>` : ''}</div>`;
+  return `<h2>${esc(o.judul || 'Berkas yudisium')}</h2>
+    ${periksa ? `<p class="ket">Berkas wajib yang sudah <b>benar: ${k.benar} dari ${k.wajib}</b>${k.benar === k.wajib ? ' (lengkap)' : ''}${
+      k.menunggu ? ` · ${k.menunggu} berkas menunggu diperiksa` : ''}. Unggah satu per satu; tiap berkas langsung diperiksa admin prodi.
+      Berkas yang ditolak: unggah penggantinya pada butir yang sama, berkas lama otomatis dihapus. Email ringkasan dikirim paling sering sejam sekali.</p>`
+    : `<p class="ket">Berkas wajib: <b>${k.ada} dari ${k.wajib}</b> sudah ada${k.kurang.length ? '' : ' (lengkap)'}. ${o.ket || `Tiap butir boleh lebih dari satu berkas;
+      maks. 40 berkas. Berkas lain di luar daftar masuk <b>Bukti tambahan</b>.`}</p>`}
+    <ul class="daftar yud">${k.butir.map(b => `<li class="${kelas(b)}"><div class="isi">
+      <span class="tanda-yud">${tanda(b)}</span> ${esc(b.label)}
+      ${b.keterangan ? `<div class="meta">${esc(b.keterangan)}</div>` : ''}${b.berkas.map(berkas).join('')}</div></li>`).join('')}</ul>
+    ${ubah ? `<div class="unggah">${pilihan('u_jenis')}
+      <input type="file" id="u_berkas" multiple accept=".pdf,.jpg,.jpeg,.png">
+      <button class="b" id="b_unggah">Unggah</button><span class="msg" id="m_berkas" role="status"></span></div>
+      <p class="ket">PDF, JPG, atau PNG (berkas Word/Excel disimpan sebagai PDF dulu).</p>
+      ${tautan ? `<details class="tautan-yud"><summary>Berkas terlalu besar untuk diunggah? Tempel tautan Google Drive</summary>
+        <div class="unggah">${pilihan('t_jenis')}
+          <input id="t_url" type="url" maxlength="500" placeholder="https://drive.google.com/…" aria-label="Tautan Google Drive">
+          <input id="t_nama" maxlength="200" placeholder="Nama berkas, mis. Bebas plagiasi.pdf" aria-label="Nama berkas">
+          <button class="b" id="b_tautan">Simpan tautan</button><span class="msg" id="m_tautan" role="status"></span></div>
+        <p class="ket">Simpan berkasnya di Google Drive kampus, lalu bagikan supaya admin prodi bisa membukanya
+          (Bagikan › Siapa saja yang memiliki link › Pelihat). Berkas di Drive Anda tidak diubah atau dihapus oleh situs.</p></details>` : ''}`
+      : '<span class="msg" id="m_berkas" role="status"></span>'}`;
+}
+async function tempelTautan(){
+  const url = $('t_url').value.trim();
+  if (!/^https:\/\/(drive|docs)\.google\.com\/\S+$/.test(url)) return tulis('m_tautan', 'buruk', 'Tempelkan tautan Google Drive (diawali https://drive.google.com/).');
+  $('b_tautan').disabled = true;
+  try {
+    const { error } = await sb.rpc('mhs_tautan_berkas', { p_token: TOKEN, p_jenis: $('t_jenis').value, p_nama: $('t_nama').value.trim(), p_url: url });
+    if (error) throw new Error(error.message);
+    await simpanDiam(); await muat(); halamanSaya(); tulis('m_berkas', 'ok', 'Tautan tersimpan.');
+  } catch (e) { tulis('m_tautan', 'buruk', e.message); $('b_tautan').disabled = false; }
+}
+
+// Halaman digambar ulang setelah unggah/buang berkas: isian yang sedang diketik disimpan dulu supaya tidak hilang.
+// Isian pengajuan disimpan hanya bila sudah sah; laporan selesai selalu (sebagai draf).
+async function simpanDiam(){
+  try {
+    if ($('frmSelesai')) await sb.rpc('mhs_ubah_selesai', { p_token: TOKEN, p_data: bacaSelesai() });
+    if ($('frmUbah')) { const x = bacaIsian(P.jenis);
+      if (!periksaIsian(P.jenis, x).length) await sb.rpc('mhs_ubah', { p_token: TOKEN, p_nama: x.nama, p_pembimbing: x.pembimbing, p_data: x.data }); }
+  } catch { /* tidak menghalangi unggah */ }
+}
+
+async function simpanSelesai(){
+  const ds = bacaSelesai(), g = periksaSelesai(ds);
+  const { error } = await sb.rpc('mhs_ubah_selesai', { p_token: TOKEN, p_data: ds });
+  if (error) { tulis('m_simpanS', 'buruk', error.message); return false; }
+  tulis('m_simpanS', g.length ? '' : 'ok', g.length ? 'Tersimpan sebagai draf. Belum lengkap: ' + g.join(' ') : 'Tersimpan.');
+  return !g.length;
+}
+async function kirimSelesai(){
+  $('b_kirimS').disabled = true;
+  try {
+    // KP susulan selesai (106): isian KP (instansi, pembimbing) disimpan dulu karena dikirim bersama laporan selesai.
+    if ($('frmUbah') && !(await simpan())) throw new Error('Periksa isian KP di bawah dulu.');
+    if (!(await simpanSelesai())) throw new Error('Lengkapi laporan selesai di atas dulu.');
+    const { error } = await sb.rpc('mhs_kirim_selesai', { p_token: TOKEN });
+    if (error) throw new Error(error.message);
+    await muat(); halamanSaya();
+  } catch (e) { tulis('m_kirimS', 'buruk', e.message); $('b_kirimS').disabled = false; }
+}
+
+// Jawaban instansi (107).
+async function tolakInstansi(){
+  const alasan = $('t_alasan').value.trim();
+  if (alasan.length < 5) return tulis('m_tolak', 'buruk', 'Tulis alasan singkat penolakan dari instansi.');
+  if (!confirm('Laporkan bahwa ' + (P.data?.instansi || 'instansi') + ' menolak? Pengajuan ini ditutup; Anda lalu membuat pengajuan baru.')) return;
+  $('b_tolak').disabled = true;
+  try {
+    const { error } = await sb.rpc('mhs_tolak_instansi', { p_token: TOKEN, p_alasan: alasan });
+    if (error) throw new Error(error.message);
+    await muat(); halamanSaya();
+  } catch (e) { tulis('m_tolak', 'buruk', e.message); $('b_tolak').disabled = false; }
+}
+async function terimaInstansi(){
+  const mulai = $('j_mulai').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(mulai)) return tulis('m_terima', 'buruk', 'Isi tanggal mulai KP.');
+  if (!P.berkas.some(b => b.jenis === 'surat_balasan')) return tulis('m_terima', 'buruk', 'Unggah surat balasan instansi dulu (bagian Berkas).');
+  $('b_terima').disabled = true;
+  try {
+    const { error } = await sb.rpc('mhs_terima_instansi', { p_token: TOKEN, p_mulai: mulai });
+    if (error) throw new Error(error.message);
+    await muat(); halamanSaya();
+  } catch (e) { tulis('m_terima', 'buruk', e.message); $('b_terima').disabled = false; }
+}
+
+async function buka(id, tombol){
+  tombol.disabled = true;
+  try { await bukaBerkas('mhs_buka:' + id, () => appsScript({ kind: 'mhs_buka', t: TOKEN, berkas: id })); }
+  catch (e) { tulis('m_berkas', 'buruk', e.message); }
+  finally { tombol.disabled = false; }
+}
+async function buang(id, tombol){
+  if (!confirm('Buang berkas ini?')) return;
+  tombol.disabled = true;
+  try { await appsScript({ kind: 'mhs_buang', t: TOKEN, berkas: id }); await simpanDiam(); await muat(); halamanSaya(); }
+  catch (e) { tulis('m_berkas', 'buruk', e.message); tombol.disabled = false; }
+}
+async function unggah(){
+  const fs = [...$('u_berkas').files], jenis = $('u_jenis').value;
+  if (!fs.length) return tulis('m_berkas', 'buruk', 'Pilih berkas dulu.');
+  if (jenis === 'formulir_ttd' && (fs.length > 1 || !/\.pdf$/i.test(fs[0].name)))   // 253: satu PDF
+    return tulis('m_berkas', 'buruk', 'Formulir bertanda tangan diunggah sebagai satu berkas PDF (hasil pindai/scan disimpan sebagai PDF).');
+  $('b_unggah').disabled = true;
+  try {
+    for (let i = 0; i < fs.length; i++) {
+      tulis('m_berkas', '', `Mengunggah ${i + 1}/${fs.length}: ${fs[i].name}…`);
+      await appsScript({ kind: 'mhs_unggah', t: TOKEN, jenis_berkas: jenis, filename: fs[i].name, data: await keB64(fs[i]) });
+    }
+    await simpanDiam(); await muat(); halamanSaya(); tulis('m_berkas', 'ok', 'Berkas terunggah.');
+  } catch (e) {
+    // 122: berkas yudisium yang melebihi batas unggah boleh berupa tautan Google Drive.
+    const saran = P.jenis === 'yudisium' && /lebih dari|terlalu besar|too large/i.test(e.message)
+      ? ' Pakai "Tempel tautan Google Drive" di bawah untuk berkas ini.' : '';
+    tulis('m_berkas', 'buruk', e.message + saran); $('b_unggah').disabled = false;
+    if (saran) document.querySelector('.tautan-yud')?.setAttribute('open', '');
+  }
+}
+async function simpan(){
+  const x = bacaIsian(P.jenis), g = periksaIsian(P.jenis, x);
+  if (g.length) { tulis('m_simpan', 'buruk', g.join(' ')); return false; }
+  const { error } = await sb.rpc('mhs_ubah', { p_token: TOKEN, p_nama: x.nama, p_pembimbing: x.pembimbing, p_data: x.data });
+  if (error) { tulis('m_simpan', 'buruk', error.message); return false; }
+  tulis('m_simpan', 'ok', 'Tersimpan.');
+  // 174: tahap TA berubah -> daftar berkas wajibnya ikut berubah.
+  if (P.jenis === 'ta' && (x.data?.tahap_ta || '') !== (P.data?.tahap_ta || '')) { await muat(); halamanSaya(); tulis('m_simpan', 'ok', 'Tersimpan; daftar berkas mengikuti tahap baru.'); }
+  // 250: tanda bukan mahasiswa Sipil dihitung server saat disimpan; perbarui tanpa menggambar ulang formulir.
+  else if (['lomba', 'luaran'].includes(P.jenis) && $('bukan_sipil')) {
+    const r = await sb.rpc('mhs_lihat', { p_token: TOKEN });
+    if (!r.error && r.data) { P = r.data; $('bukan_sipil').innerHTML = htmlBukanSipil(P.data || {}); }
+  }
+  return true;
+}
+async function kirim(){
+  $('b_kirim').disabled = true;
+  try {
+    if (!(await simpan())) throw new Error('Periksa isian di atas dulu.');
+    if (P.jenis === 'yudisium') { const k = kelengkapanYudisium(YUD, P.berkas);
+      if (k.kurang.length) throw new Error('Berkas wajib belum lengkap: ' + k.kurang.join(', ') + '.'); }
+    if (berkasTA(P)) { const k = kelengkapanYudisium(berkasTA(P), P.berkas);   // 174: pesan sama dengan ta_periksa_berkas
+      if (k.kurang.length) throw new Error(`Berkas wajib ${NAMA_TAHAP_BERKAS[P.data.tahap_ta]} belum lengkap: ${k.kurang.join(', ')}.`); }
+    const { error } = await sb.rpc('mhs_kirim', { p_token: TOKEN });
+    if (error) throw new Error(error.message);
+    // 251: tanda terima TA ke email kampus (sekali per pengiriman, diperiksa basis data); gagal kirim tidak menghalangi.
+    let terima = false;
+    if (P.jenis === 'ta') try { terima = !!(await appsScript({ kind: 'mhs_terima', t: TOKEN })).terkirim; } catch { /* abaikan */ }
+    await muat(); halamanSaya();
+    if (terima && $('m_kirim')) tulis('m_kirim', 'ok', 'Terkirim. Tanda terima dikirim ke email kampus Anda.');
+  } catch (e) { tulis('m_kirim', 'buruk', e.message); $('b_kirim').disabled = false; }
+}
+
+// Batalkan pengajuan (161, pemilik 2026-11-24): berkas mahasiswa dibuang dulu (Apps Script mhs_buang, ke Sampah Drive),
+// lalu mhs_batal. Bila satu berkas gagal dibuang, pembatalan berhenti supaya tidak ada berkas yatim.
+async function batalkan(){
+  $('b_batal').disabled = true;
+  try {
+    // Pastikan patch 161 sudah dijalankan SEBELUM berkas dibuang (tautan kosong: fungsi ada = "Tautan tidak berlaku").
+    const uji = await sb.rpc('mhs_batal', { p_token: '', p_alasan: null });
+    if (uji.error && /PGRST202|mhs_batal|Could not find/i.test(`${uji.error.code} ${uji.error.message}`))
+      throw new Error('Pembatalan belum dibuka admin prodi. Tidak ada yang diubah.');
+    const xs = (P.berkas || []).filter(b => b.oleh === 'mahasiswa');
+    for (const [i, b] of xs.entries()) {
+      tulis('m_batal', '', `Memindahkan berkas ke Sampah (${i + 1} dari ${xs.length})…`);
+      await appsScript({ kind: 'mhs_buang', t: TOKEN, berkas: b.id });
+    }
+    const { error } = await sb.rpc('mhs_batal', { p_token: TOKEN, p_alasan: $('b_alasan').value.trim() || null });
+    if (error) throw new Error(/mhs_batal/.test(error.message) ? 'Pembatalan belum dibuka admin prodi.' : error.message);
+    await muat(); halamanSaya();
+  } catch (e) { tulis('m_batal', 'buruk', e.message); $('b_batal').disabled = false; }
+}
+
+// Konfirmasi email alternatif dari tautan di email kampus (104).
+async function konfirmasiAlt(){
+  $('isi').innerHTML = '<p class="kosong">Mengaktifkan email alternatif…</p>';
+  history.replaceState(null, '', location.pathname);   // token tidak tertinggal di riwayat peramban
+  const out = await appsScript({ kind: 'mhs_email_alt_konfirmasi', token: ALT });
+  $('isi').innerHTML = `<div class="kotak"><p><b>Email alternatif ${esc(out.email || '')} sudah aktif.</b></p>
+    <p>Mulai sekarang tautan dan kabar pengajuan dikirim ke email kampus dan email alternatif ini.
+      Pemberitahuan juga dikirim ke kedua alamat.</p><p><a href="pengajuan.html">Ke halaman pengajuan</a></p></div>`;
+}
+
+// Contoh tautan pribadi: penggambar asli (halamanSaya) + data fiktif; semua isian dan tombol nonaktif, kecuali tautan.
+function halamanContoh(){
+  P = contohPengajuan(CONTOH);
+  halamanSaya();
+  const kini = CONTOH_PENGAJUAN.find(([k]) => k === CONTOH) || CONTOH_PENGAJUAN[0];
+  document.querySelectorAll('#isi button, #isi input, #isi select, #isi textarea').forEach(x => { x.disabled = true; });
+  document.querySelectorAll('#isi form').forEach(f => { f.onsubmit = e => e.preventDefault(); });
+  const pita = document.createElement('div');
+  pita.className = 'contoh-pita'; pita.setAttribute('role', 'note');
+  pita.innerHTML = `<b>CONTOH, data fiktif.</b> Begini halaman yang terbuka dari tautan di email kampus Anda; tombol di contoh ini tidak berfungsi.
+    <nav aria-label="Pilih contoh">${CONTOH_PENGAJUAN.map(([k, l]) => k === kini[0] ? `<b>${esc(l)}</b>`
+      : `<a href="pengajuan.html?contoh=${k}">${esc(l)}</a>`).join(' · ')}</nav>
+    <div class="ket">${esc(kini[2])}</div>
+    <a class="b utama" href="pengajuan.html">Kembali: buat pengajuan</a>`;
+  $('isi').prepend(pita);
+  const lencana = document.createElement('div');
+  lencana.className = 'lencana-contoh'; lencana.textContent = 'CONTOH'; lencana.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(lencana);
+}
+
+async function mulai(){
+  const D = await fetch('data.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  if (D.prodi) document.title = document.title.split(' — ')[0] + ' — ' + ['Program Studi ' + D.prodi, D.institusi].filter(Boolean).join(' ');
+  $('hProdi').textContent = [D.prodi, D.institusi].filter(Boolean).join(' · '); SARAN = saranInstansi(D); isiSaran();
+  KK = D.situs?.kelompok_keahlian || [];
+  MKP = mkPilihanK26(D);   // 196
+  // Pilihan pembimbing TA menurut KK (110); tanpa patch 110: tahap Pengajuan pembimbing tidak ditawarkan.
+  const ta = await sb.rpc('pembimbing_pilihan_ta');
+  DOSEN_TA = ta.error ? null : (ta.data || []);
+  const yd = await sb.rpc('yudisium_berkas_daftar');
+  if (!yd.error && Array.isArray(yd.data) && yd.data.length) YUD = yd.data;
+  const yp = await sb.rpc('yudisium_periode_buka');   // 257
+  if (!yp.error && Array.isArray(yp.data)) PERIODE_YUD = yp.data;
+  const tb = await sb.rpc('ta_berkas_daftar');
+  if (!tb.error && Array.isArray(tb.data) && tb.data.length) TAB = tb.data;
+  const bk = await sb.rpc('ta_kemiripan_batas');
+  if (!bk.error && bk.data != null) BATAS = Number(bk.data);
+  if (CONTOH) return halamanContoh();
+  if (!window.UPLOAD_URL) throw new Error('Layanan unggah belum disiapkan admin.');
+  const { data, error } = await sb.rpc('pembimbing_pilihan');
+  if (error) throw new Error(/pembimbing_pilihan/.test(error.message) ? 'Layanan pengajuan belum dibuka admin prodi.' : error.message);
+  DOSEN = data || [];
+  if (ALT) return konfirmasiAlt();
+  if (!TOKEN && !PRATINJAU) return LAPOR ? halamanLapor() : halamanBaru();
+  await muat();
+  // 258 (pemilik 2026-12-04): yudisium punya halaman sendiri; tautan lama dari email diteruskan ke sana.
+  if (P?.jenis === 'yudisium' && !PRATINJAU) { location.replace('yudisium-mahasiswa.html' + location.search + location.hash); return; }
+  halamanSaya();
+  if (PRATINJAU) kunciPratinjau();
+}
+mulai().catch(e => { $('isi').innerHTML = `<p class="kosong">${esc(e.message)}</p>
+  ${TOKEN ? '<p><a href="pengajuan.html">Minta tautan baru</a></p>' : ''}`; });
+</script>
+</body>
+</html>
